@@ -1,0 +1,843 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Correlation, Ordinary Least Squares Regression &amp; Independence | Matteo Sulmona </title> <meta name="author" content="Matteo Sulmona"> <meta name="description" content="Analytical derivation of OLS regression parameters, dual regression lines, geometric mean verification of Pearson's r, and formal proof that statistical independence implies uncorrelation."> <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://mattona.github.io/projects/homework8/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> Matteo Sulmona </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Correlation, Ordinary Least Squares Regression &amp; Independence</h1> <p class="post-description">Analytical derivation of OLS regression parameters, dual regression lines, geometric mean verification of Pearson's r, and formal proof that statistical independence implies uncorrelation.</p> </header> <article> <p>This assignment examines the mathematical connection between <strong>linear correlation</strong> and <strong>Ordinary Least Squares (OLS) regression</strong>. We derive the closed-form OLS estimators \((a, b)\) by minimizing the residual sum of squares, contrast the direct (\(Y\) on \(X\)) and inverse (\(X\) on \(Y\)) regression lines, prove that Pearson’s correlation coefficient \(r\) equals the signed geometric mean of the two regression slopes, and demonstrate formally why statistical independence implies uncorrelation while the converse fails in general.</p> <hr> <h3 id="1-the-concept-of-linear-correlation--its-relationship-with-regression">1. The Concept of Linear Correlation &amp; Its Relationship with Regression</h3> <h4 id="population-and-sample-correlation">Population and Sample Correlation</h4> <p>Let \((X, Y)\) be a pair of real-valued random variables with finite, non-zero variances \(\sigma_X^2 = \text{Var}(X) &gt; 0\) and \(\sigma_Y^2 = \text{Var}(Y) &gt; 0\). Their <strong>covariance</strong> measures joint linear co-variation:</p> \[\text{Cov}(X, Y) = \mathbb{E}\left[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\right] = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]\] <p>Because covariance depends on the measurement units of \(X\) and \(Y\), normalizing by the product of standard deviations yields the dimensionless <strong>Pearson correlation coefficient</strong> \(\rho_{X,Y}\):</p> \[\rho_{X,Y} = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y}\] <p>Given an empirical bivariate sample \(\{(x_i, y_i)\}_{i=1}^n\) with sample means \(\bar{x} = \frac{1}{n}\sum_{i=1}^n x_i\) and \(\bar{y} = \frac{1}{n}\sum_{i=1}^n y_i\), define the centered sums of squares and cross-products:</p> \[S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2, \qquad S_{yy} = \sum_{i=1}^n (y_i - \bar{y})^2, \qquad S_{xy} = \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})\] <p>The <strong>sample Pearson correlation coefficient</strong> \(r\) is:</p> \[r = \frac{S_{xy}}{\sqrt{S_{xx} \, S_{yy}}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2 \sum_{i=1}^n (y_i - \bar{y})^2}}\] <h4 id="core-mathematical-properties-of-r">Core Mathematical Properties of \(r\)</h4> <ol> <li> <strong>Boundedness via Cauchy–Schwarz (\(-1 \le r \le 1\)):</strong> By the Cauchy–Schwarz inequality in \(\mathbb{R}^n\) applied to the centered vectors \(\tilde{\mathbf{x}} = (x_1 - \bar{x}, \dots, x_n - \bar{x})^\top\) and \(\tilde{\mathbf{y}} = (y_1 - \bar{y}, \dots, y_n - \bar{y})^\top\): \(\left|\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle\right| \le \|\tilde{\mathbf{x}}\|_2 \, \|\tilde{\mathbf{y}}\|_2 \iff |S_{xy}| \le \sqrt{S_{xx} \, S_{yy}} \iff -1 \le r \le 1\) Equality \(|r| = 1\) holds if and only if \(\tilde{\mathbf{y}} = c\,\tilde{\mathbf{x}}\) for some scalar \(c \neq 0\), meaning all observations lie strictly on a non-horizontal, non-vertical straight line.</li> <li> <strong>Geometric Interpretation:</strong> \(r = \frac{\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle}{\|\tilde{\mathbf{x}}\|_2 \|\tilde{\mathbf{y}}\|_2} = \cos\theta\) is the cosine of the angle \(\theta \in [0, \pi]\) between the mean-centered data vectors in \(\mathbb{R}^n\). Orthogonality (\(\theta = \pi/2\)) corresponds to \(r = 0\).</li> <li> <strong>Affine Invariance:</strong> For any linear rescalings \(U = \alpha_1 + \beta_1 X\) and \(V = \alpha_2 + \beta_2 Y\) with \(\beta_1, \beta_2 \neq 0\), \(r_{U,V} = \text{sgn}(\beta_1 \beta_2)\,r_{X,Y}\). Thus \(r\) is invariant to unit conversions (e.g., Celsius to Fahrenheit, meters to inches).</li> </ol> <h4 id="structural-relationship-between-correlation-and-linear-regression">Structural Relationship Between Correlation and Linear Regression</h4> <p>While <strong>correlation</strong> treats \(X\) and \(Y\) symmetrically to quantify the strength and direction of linear association, <strong>linear regression</strong> is asymmetric: it designates a predictor (explanatory variable) and a response (dependent variable) to predict conditional expectation. Passing to standardized variables \(z_{x,i} = \frac{x_i - \bar{x}}{s_x}\) and \(z_{y,i} = \frac{y_i - \bar{y}}{s_y}\) (where \(s_x = \sqrt{S_{xx}/(n-1)}\) and \(s_y = \sqrt{S_{yy}/(n-1)}\)), the least-squares regression line takes the symmetric standardized form:</p> \[\hat{z}_y = r \, z_x \qquad \Longleftrightarrow \qquad \frac{\hat{y} - \bar{y}}{s_y} = r \left(\frac{x - \bar{x}}{s_x}\right)\] <table> <tbody> <tr> <td>This reveals <strong>regression toward the mean</strong>: whenever $$</td> <td>r</td> <td>&lt; 1\(, a predictor observation\)k\(standard deviations away from\)\bar{x}\(predicts a response only\)r \cdot k\(standard deviations away from\)\bar{y}\(. Furthermore, partitioning total response variation (\)TSS = \sum (y_i - \bar{y})^2\() into explained variation (\)ESS = \sum (\hat{y}_i - \bar{y})^2\() and residual variation (\)RSS = \sum (y_i - \hat{y}_i)^2$$) yields the <strong>Coefficient of Determination</strong>:</td> </tr> </tbody> </table> \[R^2 = \frac{ESS}{TSS} = 1 - \frac{RSS}{TSS} = r^2\] <p>Thus, \(r^2 \in [0, 1]\) equals the exact proportion of sample variance in \(Y\) explained by linear regression on \(X\).</p> <div class="my-4 p-4 rounded z-depth-1" style="background-color: rgba(128,128,128,0.03); border: 1px solid rgba(150,150,150,0.25);"> <div class="row align-items-stretch"> <div class="col-md-6 mb-4 mb-md-0 d-flex flex-column justify-content-between border-right-md" style="border-color: rgba(150,150,150,0.2);"> <div class="text-center mb-2"> <span class="badge badge-primary px-3 py-2 font-weight-bold" style="background-color: #3498db; font-size: 0.85rem;"> DUAL OLS REGRESSION LINES (0 &lt; r &lt; 1) </span> <p class="small text-muted mt-2 mb-0">Vertical vs. Horizontal Residual Minimization Intersecting at (x̄, ȳ)</p> </div> <svg viewbox="0 0 360 215" class="w-100 mt-auto" style="max-height: 215px; display: block; overflow: visible;"> <line x1="45" y1="180" x2="335" y2="180" stroke="currentColor" stroke-opacity="0.4" stroke-width="2"></line> <line x1="45" y1="180" x2="45" y2="20" stroke="currentColor" stroke-opacity="0.4" stroke-width="2"></line> <text x="330" y="196" fill="currentColor" font-size="11" font-weight="bold">X</text> <text x="30" y="25" fill="currentColor" font-size="11" font-weight="bold">Y</text> <circle cx="95" cy="145" r="4" fill="currentColor" fill-opacity="0.65"></circle> <circle cx="125" cy="115" r="4" fill="currentColor" fill-opacity="0.65"></circle> <circle cx="155" cy="130" r="4" fill="currentColor" fill-opacity="0.65"></circle> <circle cx="225" cy="70" r="4" fill="currentColor" fill-opacity="0.65"></circle> <circle cx="255" cy="85" r="4" fill="currentColor" fill-opacity="0.65"></circle> <circle cx="285" cy="48" r="4" fill="currentColor" fill-opacity="0.65"></circle> <line x1="65" y1="152" x2="315" y2="48" stroke="#3498db" stroke-width="2.4"></line> <text x="275" y="38" fill="#3498db" font-size="10" font-weight="bold">ŷ = a + b_{Y|X} x</text> <line x1="105" y1="172" x2="275" y2="28" stroke="#9b59b6" stroke-width="2.4" stroke-dasharray="5,3"></line> <text x="210" y="22" fill="#9b59b6" font-size="10" font-weight="bold">x̂ = c + b_{X|Y} y</text> <line x1="155" y1="130" x2="155" y2="115" stroke="#e74c3c" stroke-width="1.8"></line> <text x="159" y="126" fill="#e74c3c" font-size="9" font-weight="bold">eᵢ (vertical)</text> <line x1="255" y1="85" x2="208" y2="85" stroke="#e67e22" stroke-width="1.8"></line> <text x="212" y="97" fill="#e67e22" font-size="9" font-weight="bold">dᵢ (horiz.)</text> <circle cx="190" cy="100" r="5" fill="#2ecc71" stroke="#ffffff" stroke-width="1.2"></circle> <text x="198" y="109" fill="#2ecc71" font-size="10" font-weight="bold">(x̄, ȳ)</text> </svg> </div> <div class="col-md-6 d-flex flex-column justify-content-between pl-md-4"> <div class="text-center mb-2"> <span class="badge badge-primary px-3 py-2 font-weight-bold" style="background-color: #e67e22; font-size: 0.85rem;"> UNCORRELATED (ρ = 0) ≠ INDEPENDENT </span> <p class="small text-muted mt-2 mb-0">Deterministic Dependence Y = X² with Zero Linear Correlation</p> </div> <svg viewbox="0 0 360 215" class="w-100 mt-auto" style="max-height: 215px; display: block; overflow: visible;"> <line x1="45" y1="175" x2="335" y2="175" stroke="currentColor" stroke-opacity="0.4" stroke-width="2"></line> <line x1="190" y1="185" x2="190" y2="20" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="3,3"></line> <text x="330" y="191" fill="currentColor" font-size="11" font-weight="bold">X</text> <text x="196" y="25" fill="currentColor" font-size="11" font-weight="bold">Y = X²</text> <path d="M 80 45 Q 190 275, 300 45" fill="none" stroke="#9b59b6" stroke-width="2" stroke-opacity="0.6"></path> <circle cx="90" cy="63" r="4" fill="#9b59b6"></circle> <circle cx="120" cy="108" r="4" fill="#9b59b6"></circle> <circle cx="155" cy="145" r="4" fill="#9b59b6"></circle> <circle cx="190" cy="160" r="4" fill="#9b59b6"></circle> <circle cx="225" cy="145" r="4" fill="#9b59b6"></circle> <circle cx="260" cy="108" r="4" fill="#9b59b6"></circle> <circle cx="290" cy="63" r="4" fill="#9b59b6"></circle> <line x1="65" y1="113" x2="315" y2="113" stroke="#e74c3c" stroke-width="2.4" stroke-dasharray="6,3"></line> <text x="235" y="103" fill="#e74c3c" font-size="10" font-weight="bold">ŷ = ȳ (Slope b = 0, r = 0)</text> </svg> </div> </div> </div> <hr> <h3 id="2-solving-the-ols-regression-problem--both-regression-lines">2. Solving the OLS Regression Problem &amp; Both Regression Lines</h3> <h4 id="derivation-of-the-ols-estimators-a-b-for-y-on-x">Derivation of the OLS Estimators \((a, b)\) for \(Y\) on \(X\)</h4> <p>Consider the simple linear model \(\hat{y}_i = a + b x_i\) predicting \(Y\) from \(X\). We seek the intercept \(a \in \mathbb{R}\) and slope \(b \in \mathbb{R}\) that minimize the <strong>Residual Sum of Squares (RSS)</strong>, i.e., the sum of squared vertical distances between observed values \(y_i\) and fitted values \(\hat{y}_i\):</p> \[\min_{a, b \in \mathbb{R}} \; \mathcal{J}(a, b) = \sum_{i=1}^n e_i^2 = \sum_{i=1}^n (y_i - a - b x_i)^2\] <p><strong>Step 1 — First-Order Necessary Conditions (Normal Equations):</strong> Taking partial derivatives with respect to \(a\) and \(b\) and setting them equal to zero:</p> \[\frac{\partial \mathcal{J}}{\partial a} = -2 \sum_{i=1}^n (y_i - a - b x_i) = 0 \implies \sum_{i=1}^n y_i = n a + b \sum_{i=1}^n x_i\] \[\frac{\partial \mathcal{J}}{\partial b} = -2 \sum_{i=1}^n x_i (y_i - a - b x_i) = 0 \implies \sum_{i=1}^n x_i y_i = a \sum_{i=1}^n x_i + b \sum_{i=1}^n x_i^2\] <p>Dividing the first normal equation by \(n\) immediately yields the <strong>intercept formula</strong>, proving that the OLS line passes through the sample centroid \((\bar{x}, \bar{y})\):</p> \[a = \bar{y} - b\bar{x}\] <p><strong>Step 2 — Solving for the Slope \(b\):</strong> Substituting \(a = \bar{y} - b\bar{x}\) into the second normal equation gives:</p> \[\sum_{i=1}^n x_i y_i = (\bar{y} - b\bar{x}) \sum_{i=1}^n x_i + b \sum_{i=1}^n x_i^2 \implies \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = b \left(\sum_{i=1}^n x_i^2 - n\bar{x}^2\right)\] <p>Using the algebraic identities \(\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) = \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = S_{xy}\) and \(\sum_{i=1}^n (x_i - \bar{x})^2 = \sum_{i=1}^n x_i^2 - n\bar{x}^2 = S_{xx}\), assuming \(S_{xx} &gt; 0\), we obtain:</p> \[b_{Y|X} = \frac{S_{xy}}{S_{xx}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2} = r \frac{s_y}{s_x}, \qquad a_{Y|X} = \bar{y} - b_{Y|X}\bar{x}\] <p><strong>Step 3 — Second-Order Sufficiency (Strict Convexity):</strong> The Hessian matrix of \(\mathcal{J}(a, b)\) is constant and positive definite whenever \(S_{xx} &gt; 0\):</p> \[\mathbf{H} = \begin{pmatrix} \frac{\partial^2 \mathcal{J}}{\partial a^2} &amp; \frac{\partial^2 \mathcal{J}}{\partial a \partial b} \\ \frac{\partial^2 \mathcal{J}}{\partial b \partial a} &amp; \frac{\partial^2 \mathcal{J}}{\partial b^2} \end{pmatrix} = \begin{pmatrix} 2n &amp; 2\sum x_i \\ 2\sum x_i &amp; 2\sum x_i^2 \end{pmatrix}, \qquad \det(\mathbf{H}) = 4n \sum_{i=1}^n (x_i - \bar{x})^2 = 4n S_{xx} &gt; 0\] <table> <tbody> <tr> <td>Hence $$(a_{Y</td> <td>X}, b_{Y</td> <td>X})\(is the unique global minimizer of\)\mathcal{J}(a, b)$$.</td> </tr> </tbody> </table> <h4 id="both-regression-lines--verification-of-the-geometric-mean-identity">Both Regression Lines &amp; Verification of the Geometric Mean Identity</h4> <table> <tbody> <tr> <td>By symmetry, reversing the roles of predictor and response defines the <strong>inverse regression line of \(X\) on \(Y\)</strong>, which minimizes the sum of squared <strong>horizontal</strong> residuals $$\sum_{i=1}^n (x_i - a_{X</td> <td>Y} - b_{X</td> <td>Y} y_i)^2$$:</td> </tr> </tbody> </table> <table> <thead> <tr> <th style="text-align: left">Regression Direction</th> <th style="text-align: left">Objective Minimized</th> <th style="text-align: left">Regression Equation</th> <th style="text-align: left">Slope Coefficient</th> <th style="text-align: left">Intercept Coefficient</th> <th> </th> <th> </th> <th> </th> <th> </th> <th> </th> </tr> </thead> <tbody> <tr> <td style="text-align: left"><strong>Direct (\(Y\) on \(X\))</strong></td> <td style="text-align: left">Vertical RSS \(\sum (y_i - \hat{y}_i)^2\)</td> <td style="text-align: left">$$\hat{y} = a_{Y</td> <td style="text-align: left">X} + b_{Y</td> <td style="text-align: left">X} x$$</td> <td>$$b_{Y</td> <td>X} = \frac{S_{xy}}{S_{xx}} = r \frac{s_y}{s_x}$$</td> <td>$$a_{Y</td> <td>X} = \bar{y} - b_{Y</td> <td>X}\bar{x}$$</td> </tr> <tr> <td style="text-align: left"><strong>Inverse (\(X\) on \(Y\))</strong></td> <td style="text-align: left">Horizontal RSS \(\sum (x_i - \hat{x}_i)^2\)</td> <td style="text-align: left">$$\hat{x} = a_{X</td> <td style="text-align: left">Y} + b_{X</td> <td style="text-align: left">Y} y$$</td> <td>$$b_{X</td> <td>Y} = \frac{S_{xy}}{S_{yy}} = r \frac{s_x}{s_y}$$</td> <td>$$a_{X</td> <td>Y} = \bar{x} - b_{X</td> <td>Y}\bar{y}$$</td> </tr> </tbody> </table> <p><strong>Algebraic Verification that \(r\) Equals the Geometric Mean of the Regression Coefficients:</strong> Multiplying the two regression slopes \(b_{Y|X}\) and \(b_{X|Y}\) yields:</p> \[b_{Y|X} \cdot b_{X|Y} = \left(\frac{S_{xy}}{S_{xx}}\right) \cdot \left(\frac{S_{xy}}{S_{yy}}\right) = \frac{S_{xy}^2}{S_{xx} \, S_{yy}} = \left(\frac{S_{xy}}{\sqrt{S_{xx} \, S_{yy}}}\right)^2 = r^2\] <p>Equivalently, in terms of sample standard deviations:</p> \[b_{Y|X} \cdot b_{X|Y} = \left(r \frac{s_y}{s_x}\right)\left(r \frac{s_x}{s_y}\right) = r^2\] <table> <tbody> <tr> <td>Since \(S_{xx} &gt; 0\) and \(S_{yy} &gt; 0\), both $$b_{Y</td> <td>X}\(and\)b_{X</td> <td>Y}\(share the exact same algebraic sign as\)S_{xy}\((and hence\)r\(), so their product\)b_{Y</td> <td>X} b_{X</td> <td>Y} = r^2 \ge 0\(is always non-negative. Taking the signed geometric mean recovers\)r$$ identically:</td> </tr> </tbody> </table> \[\text{sgn}(b_{Y|X}) \sqrt{b_{Y|X} \cdot b_{X|Y}} = \text{sgn}(r)\sqrt{r^2} = \text{sgn}(r)\,|r| = r\] <ul> <li> <strong>Geometric Consequences:</strong> <ol> <li> <table> <tbody> <tr> <td>When \(r = \pm 1\), $$b_{X</td> <td>Y} = 1/b_{Y</td> <td>X}$$, so both regression lines collapse onto a single exact line.</td> </tr> </tbody> </table> </li> <li> <table> <tbody> <tr> <td>When $$0 &lt;</td> <td>r</td> <td>&lt; 1\(, plotting the second line in the\)(x, y)\(-plane gives\)y = -\frac{a_{X</td> <td>Y}}{b_{X</td> <td>Y}} + \frac{1}{b_{X</td> <td>Y}} x\(with slope\)\frac{1}{b_{X</td> <td>Y}} = \frac{s_y}{r s_x}\(, which is strictly steeper than\)b_{Y</td> <td>X} = r\frac{s_y}{s_x}\(by a factor of\)1/r^2 &gt; 1$$.</td> </tr> </tbody> </table> </li> <li> <table> <tbody> <tr> <td>When \(r = 0\), $$b_{Y</td> <td>X} = 0\((horizontal line\)y = \bar{y}\() and\)b_{X</td> <td>Y} = 0\((vertical line\)x = \bar{x}$$), making the two regression lines perpendicular.</td> </tr> </tbody> </table> </li> </ol> </li> </ul> <hr> <h3 id="3-proof-that-statistical-independence-implies-uncorrelation">3. Proof That Statistical Independence Implies Uncorrelation</h3> <h4 id="theorem--formal-proof">Theorem &amp; Formal Proof</h4> <p><strong>Theorem:</strong> Let \(X\) and \(Y\) be two random variables defined on a probability space \((\Omega, \mathcal{F}, P)\) with finite second moments (\(\mathbb{E}[X^2] &lt; \infty\), \(\mathbb{E}[Y^2] &lt; \infty\)) and positive variances (\(\sigma_X, \sigma_Y &gt; 0\)). If \(X\) and \(Y\) are <strong>statistically independent</strong> (\(X \perp\mkern-9mu\perp Y\)), then they are <strong>uncorrelated</strong>:</p> \[X \perp\mkern-9mu\perp Y \implies \text{Cov}(X, Y) = 0 \implies \rho_{X,Y} = 0\] <p><strong>Proof (Continuous Case via Joint Density Factorization):</strong> By definition, statistical independence \(X \perp\mkern-9mu\perp Y\) implies that the joint probability density function factorizes everywhere into the product of the marginal densities:</p> \[f_{X,Y}(x, y) = f_X(x) \, f_Y(y) \qquad \forall \, (x, y) \in \mathbb{R}^2\] <table> <tbody> <tr> <td>Because $$\mathbb{E}[</td> <td>X</td> <td>] \le \sqrt{\mathbb{E}[X^2]} &lt; \infty\(and\)\mathbb{E}[</td> <td>Y</td> <td>] \le \sqrt{\mathbb{E}[Y^2]} &lt; \infty\(, the product function\)(x, y) \mapsto x y f_X(x) f_Y(y)\(is integrable on\)\mathbb{R}^2$$. Applying Fubini’s theorem to separate the iterated integral:</td> </tr> </tbody> </table> \[\begin{aligned} \mathbb{E}[XY] &amp;= \iint_{\mathbb{R}^2} x y \, f_{X,Y}(x, y) \, dx \, dy \\ &amp;= \iint_{\mathbb{R}^2} x y \, f_X(x) \, f_Y(y) \, dx \, dy \\ &amp;= \left(\int_{-\infty}^{+\infty} x \, f_X(x) \, dx\right) \left(\int_{-\infty}^{+\infty} y \, f_Y(y) \, dy\right) \\ &amp;= \mathbb{E}[X] \cdot \mathbb{E}[Y] \end{aligned}\] <p><em>(For discrete random variables, replacing integrals with double sums over the joint PMF \(p_{X,Y}(x,y) = p_X(x)p_Y(y)\) yields \(\mathbb{E}[XY] = \sum_x \sum_y x y p_X(x) p_Y(y) = \left(\sum_x x p_X(x)\right)\left(\sum_y y p_Y(y)\right) = \mathbb{E}[X]\mathbb{E}[Y]\) identically.)</em></p> <p>Substituting \(\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]\) into the covariance identity gives:</p> \[\text{Cov}(X, Y) = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y] = \mathbb{E}[X]\mathbb{E}[Y] - \mathbb{E}[X]\mathbb{E}[Y] = 0\] <p>Consequently, the Pearson correlation coefficient vanishes:</p> \[\rho_{X,Y} = \frac{\text{Cov}(X, Y)}{\sigma_X \sigma_Y} = \frac{0}{\sigma_X \sigma_Y} = 0 \qquad \blacksquare\] <h4 id="why-the-converse-is-false-counterexample--gaussian-exception">Why the Converse Is False (Counterexample &amp; Gaussian Exception)</h4> <p>Uncorrelatedness (\(\rho_{X,Y} = 0\)) rules out <em>linear</em> association only; it does <strong>not</strong> imply statistical independence:</p> <ul> <li> <strong>Explicit Counterexample:</strong> Let \(X \sim \text{Uniform}(-1, 1)\) (so \(f_X(x) = \frac{1}{2}\) on \([-1, 1]\), symmetric around \(0\)) and define \(Y = X^2\). Clearly \(Y\) is completely determined by \(X\) (\(P(Y \le 0.25 \mid X = 0.1) = 1 \neq P(Y \le 0.25) = 0.5\)), so \(X \not\perp Y\). Yet by odd-function symmetry: \(\mathbb{E}[X] = \int_{-1}^1 \frac{x}{2}\,dx = 0, \qquad \mathbb{E}[XY] = \mathbb{E}[X^3] = \int_{-1}^1 \frac{x^3}{2}\,dx = 0 \implies \text{Cov}(X, Y) = 0 \implies \rho_{X,Y} = 0\)</li> <li> <strong>Bivariate Normal Exception:</strong> If \((X, Y)\) jointly follow a <strong>bivariate normal distribution</strong> \(\mathcal{N}_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})\), the off-diagonal covariance entry \(\Sigma_{12} = \rho \sigma_X \sigma_Y = 0\) causes the joint exponential density to factorize into marginals, making \(\rho_{X,Y} = 0 \iff X \perp\mkern-9mu\perp Y\) an exact equivalence.</li> </ul> <hr> <h3 id="4-interactive-dual-regression--correlation-verification-suite">4. Interactive Dual-Regression &amp; Correlation Verification Suite</h3> <table> <tbody> <tr> <td>Select a preset bivariate dataset or enter <strong>any custom set of <code class="language-plaintext highlighter-rouge">(x, y)</code> pairs</strong> below to compute both OLS regression lines (\(Y\) on \(X\) and \(X\) on \(Y\)), visualize their intersection at the centroid \((\bar{x}, \bar{y})\), and verify numerically that $$r = \text{sgn}(b_{Y</td> <td>X})\sqrt{b_{Y</td> <td>X} \cdot b_{X</td> <td>Y}}$$.</td> </tr> </tbody> </table> <div class="card py-4 my-4 z-depth-1" style="background-color: transparent; border: 1px solid rgba(150,150,150,0.3);"> <h5 class="text-center mb-4 font-weight-bold">Bivariate Regression &amp; Correlation Geometric Mean Engine</h5> <div class="px-4 mb-3"> <div class="d-flex flex-column flex-md-row align-items-center justify-content-center mb-3"> <label for="regDatasetMode" class="font-weight-bold mb-2 mb-md-0 mr-md-3" style="white-space: nowrap;"> Bivariate Dataset (X, Y): </label> <select id="regDatasetMode" class="form-control" style="max-width: 520px; background-color: rgba(128,128,128,0.05); color: inherit;" onchange="onRegModeChange()"> <option value="pos_linear">Dataset 1: Positive Linear Association (CPU Load vs. Power Draw)</option> <option value="neg_linear">Dataset 2: Negative Linear Association (Cache Size vs. Miss Rate)</option> <option value="weak_noisy">Dataset 3: Moderate Correlation (Study Hours vs. Exam Score)</option> <option value="quad_uncorr">Dataset 4: Uncorrelated Non-Linear Y = X² (r = 0, Dependent)</option> <option value="custom">Custom Dataset: Enter Any (x, y) Coordinate Pairs</option> </select> </div> <div class="row justify-content-center mb-3" id="regSlidersRow"> <div class="col-md-5 mb-2 mb-md-0 text-center"> <label class="font-weight-bold d-block text-center">Sample Size (n): <span id="regNVal" style="color: #3498db;">40</span></label> <input type="range" id="regNRange" class="custom-range" min="10" max="150" step="5" value="40" oninput="document.getElementById('regNVal').innerText = this.value; runRegressionEngine();"> </div> <div class="col-md-5 text-center"> <label class="font-weight-bold d-block text-center">Noise Dispersion (σₑ): <span id="regNoiseVal" style="color: #9b59b6;">1.20</span></label> <input type="range" id="regNoiseRange" class="custom-range" min="0.10" max="4.00" step="0.10" value="1.20" oninput="document.getElementById('regNoiseVal').innerText = parseFloat(this.value).toFixed(2); runRegressionEngine();"> </div> </div> <div id="regCustomBox" class="mb-3 mx-auto text-center" style="display: none; max-width: 650px;"> <label class="font-weight-bold d-block text-center">Enter Bivariate Pairs <code>x, y</code> (one observation per line):</label> <textarea id="regCustomInput" rows="5" class="form-control font-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runRegressionEngine()">1.0, 2.3
+2.0, 3.8
+3.0, 5.1
+4.0, 6.9
+5.0, 8.2
+6.0, 9.5
+7.0, 11.4
+8.0, 12.6
+9.0, 14.1
+10.0, 15.8</textarea> <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (minimum 2 distinct points).</small> </div> <div class="d-flex justify-content-center mb-2" id="regResampleBtnRow"> <button type="button" class="btn btn-sm btn-outline-primary px-4" onclick="runRegressionEngine()">Generate New Sample (X, Y)</button> </div> </div> <div class="px-4 mb-4"> <div class="table-responsive"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">Sample Size (n)</th> <th class="text-center">Centroid (x̄, ȳ)</th> <th class="text-center">Sₓₓ</th> <th class="text-center">Sᵧᵧ</th> <th class="text-center">Sₓᵧ</th> <th class="text-center">Coefficient of Det. (R² = r²)</th> </tr> </thead> <tbody> <tr> <td id="regStatN" class="font-weight-bold text-center">-</td> <td id="regStatCentroid" class="text-center" style="color: #2ecc71; font-weight: bold;">-</td> <td id="regStatSxx" class="text-center">-</td> <td id="regStatSyy" class="text-center">-</td> <td id="regStatSxy" class="text-center">-</td> <td id="regStatR2" class="font-weight-bold text-center" style="color: #e67e22;">-</td> </tr> </tbody> </table> </div> </div> <div class="px-4 mb-4"> <h6 class="font-weight-bold text-center mb-2">1. Computed OLS Regression Lines (Direct vs. Inverse)</h6> <div class="table-responsive"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">Regression Model</th> <th class="text-center">Intercept (a)</th> <th class="text-center">Slope Coefficient (b)</th> <th class="text-center">Fitted Line Equation</th> <th class="text-center">Minimized Residual Sum (RSS)</th> </tr> </thead> <tbody> <tr> <td class="font-weight-bold text-center" style="color: #3498db;">Line 1: Y on X (Vertical OLS)</td> <td id="line1A" class="text-center">-</td> <td id="line1B" class="font-weight-bold text-center" style="color: #3498db;">-</td> <td id="line1Eq" class="font-monospace text-center">-</td> <td id="line1Rss" class="text-center">-</td> </tr> <tr> <td class="font-weight-bold text-center" style="color: #9b59b6;">Line 2: X on Y (Horizontal OLS)</td> <td id="line2A" class="text-center">-</td> <td id="line2B" class="font-weight-bold text-center" style="color: #9b59b6;">-</td> <td id="line2Eq" class="font-monospace text-center">-</td> <td id="line2Rss" class="text-center">-</td> </tr> </tbody> </table> </div> </div> <div class="px-4 mb-4"> <h6 class="font-weight-bold text-center mb-2">2. Verification: Pearson's r vs. Geometric Mean of Regression Coefficients</h6> <div class="table-responsive"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">Slope Product (b_{Y|X} · b_{X|Y})</th> <th class="text-center">Signed Geometric Mean sgn(b)·√(b_{Y|X}·b_{X|Y})</th> <th class="text-center">Direct Pearson r = Sₓᵧ / √(Sₓₓ·Sᵧᵧ)</th> <th class="text-center">Absolute Discrepancy |r − GeomMean|</th> </tr> </thead> <tbody> <tr> <td id="verProd" class="text-center">-</td> <td id="verGeomMean" class="font-weight-bold text-center" style="color: #2ecc71;">-</td> <td id="verDirectR" class="font-weight-bold text-center" style="color: #3498db;">-</td> <td id="verDiff" class="font-monospace text-center">-</td> </tr> </tbody> </table> </div> </div> <hr class="w-75 mx-auto mb-4" style="border-color: rgba(150,150,150,0.2);"> <div class="px-4"> <div class="row justify-content-center"> <div class="col-lg-10"> <h6 class="font-weight-bold text-center mb-3">Scatter Plot, Centroid (x̄, ȳ) &amp; Dual OLS Regression Lines</h6> <div style="position: relative; width: 100%; height: 320px;"> <canvas id="dualRegChart"></canvas> </div> </div> </div> </div> <div class="px-4 mt-3"> <div id="regInterpretationBox" class="p-3 rounded text-center" style="background-color: rgba(128,128,128,0.07); border-top: 3px solid #3498db;"> Initializing bivariate regression &amp; correlation engine... </div> </div> </div> <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script>
+let dualRegChartInstance = null;
+
+function randNormal() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function generateRegressionDataset(mode, n, noiseSd) {
+    const points = [];
+    if (mode === "pos_linear") {
+        for (let i = 0; i < n; i++) {
+            let x = 1.0 + (9.0 * i) / Math.max(1, n - 1);
+            let y = 3.0 + 1.4 * x + noiseSd * randNormal();
+            points.push({ x, y });
+        }
+    } else if (mode === "neg_linear") {
+        for (let i = 0; i < n; i++) {
+            let x = 1.0 + (9.0 * i) / Math.max(1, n - 1);
+            let y = 18.0 - 1.3 * x + noiseSd * randNormal();
+            points.push({ x, y });
+        }
+    } else if (mode === "weak_noisy") {
+        for (let i = 0; i < n; i++) {
+            let x = 1.0 + (9.0 * i) / Math.max(1, n - 1);
+            let y = 8.0 + 0.65 * x + (noiseSd * 1.8) * randNormal();
+            points.push({ x, y });
+        }
+    } else if (mode === "quad_uncorr") {
+        // Exact symmetric x grid on [-3, 3] so S_xy = 0 (r = 0) while Y = X^2
+        for (let i = 0; i < n; i++) {
+            let x = -3.0 + (6.0 * i) / Math.max(1, n - 1);
+            let y = x * x;
+            points.push({ x, y });
+        }
+    }
+    return points;
+}
+
+function parseCustomRegressionPoints(rawText) {
+    const lines = rawText.split(/\r?\n/);
+    const points = [];
+    for (let line of lines) {
+        let trimmed = line.trim();
+        if (!trimmed) continue;
+        let parts = trimmed.split(/[,;\t\s]+/);
+        if (parts.length >= 2) {
+            let xv = parseFloat(parts[0]);
+            let yv = parseFloat(parts[1]);
+            if (isFinite(xv) && isFinite(yv)) {
+                points.push({ x: xv, y: yv });
+            }
+        }
+    }
+    return points;
+}
+
+function onRegModeChange() {
+    const modeEl = document.getElementById("regDatasetMode");
+    if (!modeEl) return;
+    const mode = modeEl.value;
+    const isCustom = (mode === "custom");
+    const isQuad = (mode === "quad_uncorr");
+
+    document.getElementById("regCustomBox").style.display = isCustom ? "block" : "none";
+    document.getElementById("regSlidersRow").style.display = isCustom ? "none" : "flex";
+    document.getElementById("regResampleBtnRow").style.display = (isCustom || isQuad) ? "none" : "flex";
+
+    runRegressionEngine();
+}
+
+function runRegressionEngine() {
+    const modeEl = document.getElementById("regDatasetMode");
+    if (!modeEl) return;
+    const mode = modeEl.value;
+
+    let points = [];
+    if (mode === "custom") {
+        points = parseCustomRegressionPoints(document.getElementById("regCustomInput").value);
+    } else {
+        const n = parseInt(document.getElementById("regNRange").value, 10);
+        const noiseSd = parseFloat(document.getElementById("regNoiseRange").value);
+        points = generateRegressionDataset(mode, n, noiseSd);
+    }
+
+    const n = points.length;
+    if (n < 2) return;
+
+    // 1. Sample Means
+    let sumX = 0.0, sumY = 0.0;
+    for (let p of points) {
+        sumX += p.x;
+        sumY += p.y;
+    }
+    const xBar = sumX / n;
+    const yBar = sumY / n;
+
+    // 2. Sums of Squares & Cross-Products
+    let Sxx = 0.0, Syy = 0.0, Sxy = 0.0;
+    for (let p of points) {
+        let dx = p.x - xBar;
+        let dy = p.y - yBar;
+        Sxx += dx * dx;
+        Syy += dy * dy;
+        Sxy += dx * dy;
+    }
+
+    if (Sxx === 0 || Syy === 0) return;
+
+    // 3. Direct Pearson r
+    const rDirect = Sxy / Math.sqrt(Sxx * Syy);
+    const r2 = rDirect * rDirect;
+
+    // 4. Regression Line 1: Y on X (y_hat = a1 + b1 * x)
+    const b1 = Sxy / Sxx;
+    const a1 = yBar - b1 * xBar;
+
+    // 5. Regression Line 2: X on Y (x_hat = a2 + b2 * y)
+    const b2 = Sxy / Syy;
+    const a2 = xBar - b2 * yBar;
+
+    // 6. Residual Sums of Squares
+    let rss1 = 0.0, rss2 = 0.0;
+    for (let p of points) {
+        let ey = p.y - (a1 + b1 * p.x);
+        let ex = p.x - (a2 + b2 * p.y);
+        rss1 += ey * ey;
+        rss2 += ex * ex;
+    }
+
+    // 7. Geometric Mean Verification
+    const slopeProduct = b1 * b2;
+    const signFactor = Math.abs(Sxy) < 1e-14 ? 0.0 : (Sxy > 0 ? 1.0 : -1.0);
+    const geomMean = signFactor * Math.sqrt(Math.max(0.0, slopeProduct));
+    const discrepancy = Math.abs(rDirect - geomMean);
+
+    // Format equations
+    const sign1 = b1 >= 0 ? "+" : "−";
+    const sign2 = b2 >= 0 ? "+" : "−";
+    const eq1 = `ŷ = ${a1.toFixed(3)} ${sign1} ${Math.abs(b1).toFixed(3)}x`;
+    const eq2 = `x̂ = ${a2.toFixed(3)} ${sign2} ${Math.abs(b2).toFixed(3)}y`;
+
+    // Update Summary Tables
+    document.getElementById("regStatN").innerText = n;
+    document.getElementById("regStatCentroid").innerText = `(${xBar.toFixed(3)}, ${yBar.toFixed(3)})`;
+    document.getElementById("regStatSxx").innerText = Sxx.toFixed(3);
+    document.getElementById("regStatSyy").innerText = Syy.toFixed(3);
+    document.getElementById("regStatSxy").innerText = Sxy.toFixed(3);
+    document.getElementById("regStatR2").innerText = `${r2.toFixed(4)} (${(r2 * 100).toFixed(1)}%)`;
+
+    document.getElementById("line1A").innerText = a1.toFixed(4);
+    document.getElementById("line1B").innerText = b1.toFixed(4);
+    document.getElementById("line1Eq").innerText = eq1;
+    document.getElementById("line1Rss").innerText = rss1.toFixed(3);
+
+    document.getElementById("line2A").innerText = a2.toFixed(4);
+    document.getElementById("line2B").innerText = b2.toFixed(4);
+    document.getElementById("line2Eq").innerText = eq2;
+    document.getElementById("line2Rss").innerText = rss2.toFixed(3);
+
+    document.getElementById("verProd").innerText = slopeProduct.toFixed(6);
+    document.getElementById("verGeomMean").innerText = geomMean.toFixed(6);
+    document.getElementById("verDirectR").innerText = rDirect.toFixed(6);
+    document.getElementById("verDiff").innerText = discrepancy.toExponential(2);
+
+    // Dynamic Interpretation
+    const box = document.getElementById("regInterpretationBox");
+    if (box) {
+        if (Math.abs(rDirect) < 1e-6) {
+            box.style.borderTopColor = "#e67e22";
+            box.innerHTML = `<strong>Zero Linear Correlation (r ≈ 0):</strong> Both regression slopes vanish (<em>b<sub>Y|X</sub></em> = 0 and <em>b<sub>X|Y</sub></em> = 0), making the direct line <em>ŷ = ${yBar.toFixed(2)}</em> (horizontal) and inverse line <em>x̂ = ${xBar.toFixed(2)}</em> (vertical) mutually perpendicular at centroid <strong>(${xBar.toFixed(2)}, ${yBar.toFixed(2)})</strong>. Note that <em>r = 0</em> indicates absence of linear trend only—nonlinear deterministic structure (such as <em>Y = X²</em>) may still exist.`;
+        } else {
+            box.style.borderTopColor = "#2ecc71";
+            box.innerHTML = `<strong>Geometric Mean Identity Verified:</strong> The product of the two regression slopes is <em>b<sub>Y|X</sub> · b<sub>X|Y</sub> = (${b1.toFixed(4)})(${b2.toFixed(4)}) = ${slopeProduct.toFixed(6)} = r²</em>. Taking the signed geometric mean yields <strong>${geomMean.toFixed(6)}</strong>, matching Pearson's correlation coefficient <strong>r = ${rDirect.toFixed(6)}</strong> up to machine precision. Both lines intersect at the centroid <strong>(${xBar.toFixed(2)}, ${yBar.toFixed(2)})</strong>.`;
+        }
+    }
+
+    renderDualRegressionChart(points, xBar, yBar, a1, b1, a2, b2);
+}
+
+function renderDualRegressionChart(points, xBar, yBar, a1, b1, a2, b2) {
+    if (typeof Chart === "undefined") return;
+
+    let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+    for (let p of points) {
+        if (p.x < xMin) xMin = p.x;
+        if (p.x > xMax) xMax = p.x;
+        if (p.y < yMin) yMin = p.y;
+        if (p.y > yMax) yMax = p.y;
+    }
+
+    const xPad = Math.max(0.5, (xMax - xMin) * 0.08);
+    const yPad = Math.max(0.5, (yMax - yMin) * 0.08);
+    const xStart = xMin - xPad;
+    const xEnd = xMax + xPad;
+    const yStart = yMin - yPad;
+    const yEnd = yMax + yPad;
+
+    // Line 1 endpoints: (x, a1 + b1 * x)
+    const line1Pts = [
+        { x: xStart, y: a1 + b1 * xStart },
+        { x: xEnd, y: a1 + b1 * xEnd }
+    ];
+
+    // Line 2 endpoints: (a2 + b2 * y, y) — parametric form handles even b2 = 0 (vertical line) cleanly
+    const line2Pts = [
+        { x: a2 + b2 * yStart, y: yStart },
+        { x: a2 + b2 * yEnd, y: yEnd }
+    ];
+
+    const ctx = document.getElementById("dualRegChart").getContext("2d");
+    if (dualRegChartInstance) dualRegChartInstance.destroy();
+
+    dualRegChartInstance = new Chart(ctx, {
+        type: "scatter",
+        data: {
+            datasets: [
+                {
+                    label: "Observed Data (xᵢ, yᵢ)",
+                    data: points,
+                    backgroundColor: "rgba(128, 128, 128, 0.55)",
+                    borderColor: "rgba(128, 128, 128, 0.85)",
+                    pointRadius: 4
+                },
+                {
+                    label: "Line 1: Y on X (ŷ = a + b_{Y|X} x)",
+                    data: line1Pts,
+                    type: "line",
+                    borderColor: "#3498db",
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: "Line 2: X on Y (x̂ = c + b_{X|Y} y)",
+                    data: line2Pts,
+                    type: "line",
+                    borderColor: "#9b59b6",
+                    borderWidth: 2.5,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: `Centroid (x̄=${xBar.toFixed(2)}, ȳ=${yBar.toFixed(2)})`,
+                    data: [{ x: xBar, y: yBar }],
+                    backgroundColor: "#2ecc71",
+                    borderColor: "#ffffff",
+                    borderWidth: 1.5,
+                    pointRadius: 7,
+                    pointStyle: "rectRot"
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: "linear",
+                    title: { display: true, text: "Variable X" },
+                    min: xStart,
+                    max: xEnd
+                },
+                y: {
+                    type: "linear",
+                    title: { display: true, text: "Variable Y" },
+                    min: yStart,
+                    max: yEnd
+                }
+            }
+        }
+    });
+}
+
+function tryInitHomework8() {
+    if (typeof Chart === "undefined" || !document.getElementById("dualRegChart")) {
+        setTimeout(tryInitHomework8, 50);
+        return;
+    }
+    onRegModeChange();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", tryInitHomework8);
+} else {
+    tryInitHomework8();
+}
+</script> </article> <div id="giscus_thread"> <blockquote class="block-danger"> <h5>giscus comments misconfigured</h5> <p>Please follow instructions at <a href="http://giscus.app" rel="external nofollow noopener" target="_blank">http://giscus.app</a> and update your giscus configuration.</p> <p>Missing required keys: <code>repo_id, category_id</code>.</p> </blockquote> </div> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Matteo Sulmona. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-projects",
+          title: "Projects",
+          description: "Some of my best projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/projects/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "This is a description of the page. You can modify it in '_pages/cv.md'. You can also change or remove the top pdf download button.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "post-a-post-with-marimo-snippets",
+        
+          title: "a post with marimo snippets",
+        
+        description: "running Python in the browser with marimo",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/marimo/";
+          
+        },
+      },{id: "post-a-post-with-plotly-js",
+        
+          title: "a post with plotly.js",
+        
+        description: "this is what included plotly.js code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/plotly/";
+          
+        },
+      },{id: "post-a-post-with-image-galleries",
+        
+          title: "a post with image galleries",
+        
+        description: "this is what included image galleries could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/photo-gallery/";
+          
+        },
+      },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-a-post-with-tabs",
+        
+          title: "a post with tabs",
+        
+        description: "this is what included tabs in a post could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/tabs/";
+          
+        },
+      },{id: "post-a-post-with-typograms",
+        
+          title: "a post with typograms",
+        
+        description: "this is what included typograms code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/typograms/";
+          
+        },
+      },{id: "post-a-post-that-can-be-cited",
+        
+          title: "a post that can be cited",
+        
+        description: "this is what a post that can be cited looks like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/post-citation/";
+          
+        },
+      },{id: "post-a-post-with-pseudo-code",
+        
+          title: "a post with pseudo code",
+        
+        description: "this is what included pseudo code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/pseudocode/";
+          
+        },
+      },{id: "post-a-post-with-code-diff",
+        
+          title: "a post with code diff",
+        
+        description: "this is how you can display code diffs",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/code-diff/";
+          
+        },
+      },{id: "post-a-post-with-advanced-image-components",
+        
+          title: "a post with advanced image components",
+        
+        description: "this is what advanced image components could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/advanced-images/";
+          
+        },
+      },{id: "post-a-post-with-vega-lite",
+        
+          title: "a post with vega lite",
+        
+        description: "this is what included vega lite code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/vega-lite/";
+          
+        },
+      },{id: "post-a-post-with-geojson",
+        
+          title: "a post with geojson",
+        
+        description: "this is what included geojson code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/geojson-map/";
+          
+        },
+      },{id: "post-a-post-with-echarts",
+        
+          title: "a post with echarts",
+        
+        description: "this is what included echarts code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/echarts/";
+          
+        },
+      },{id: "post-a-post-with-chart-js",
+        
+          title: "a post with chart.js",
+        
+        description: "this is what included chart.js code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/chartjs/";
+          
+        },
+      },{id: "post-a-post-with-tikzjax",
+        
+          title: "a post with TikZJax",
+        
+        description: "this is what included TikZ code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/tikzjax/";
+          
+        },
+      },{id: "post-a-post-with-bibliography",
+        
+          title: "a post with bibliography",
+        
+        description: "an example of a blog post with bibliography",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/post-bibliography/";
+          
+        },
+      },{id: "post-a-post-with-jupyter-notebook",
+        
+          title: "a post with jupyter notebook",
+        
+        description: "an example of a blog post with jupyter notebook",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/jupyter-notebook/";
+          
+        },
+      },{id: "post-a-post-with-custom-blockquotes",
+        
+          title: "a post with custom blockquotes",
+        
+        description: "an example of a blog post with custom blockquotes",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/custom-blockquotes/";
+          
+        },
+      },{id: "post-a-post-with-table-of-contents-on-a-sidebar",
+        
+          title: "a post with table of contents on a sidebar",
+        
+        description: "an example of a blog post with table of contents on a sidebar",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/sidebar-table-of-contents/";
+          
+        },
+      },{id: "post-a-post-with-audios",
+        
+          title: "a post with audios",
+        
+        description: "this is what included audios could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/audios/";
+          
+        },
+      },{id: "post-a-post-with-videos",
+        
+          title: "a post with videos",
+        
+        description: "this is what included videos could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/videos/";
+          
+        },
+      },{id: "post-displaying-beautiful-interactive-tables",
+        
+          title: "displaying beautiful interactive tables",
+        
+        description: "an example of how to use interactive tables in al-folio",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/tables/";
+          
+        },
+      },{id: "post-a-post-with-table-of-contents",
+        
+          title: "a post with table of contents",
+        
+        description: "an example of a blog post with table of contents",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/table-of-contents/";
+          
+        },
+      },{id: "post-a-post-with-giscus-comments",
+        
+          title: "a post with giscus comments",
+        
+        description: "an example of a blog post with giscus comments",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2022/giscus-comments/";
+          
+        },
+      },{id: "post-یک-نوشتهٔ-راست-چین",
+        
+          title: "یک نوشتهٔ راست‌چین",
+        
+        description: "نمونه‌ای از پشتیبانی زبان‌های راست‌چین",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2022/rtl/";
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "post-a-post-with-redirect",
+        
+          title: "a post with redirect",
+        
+        description: "you can also redirect to assets like pdf",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/assets/pdf/example_pdf.pdf";
+          
+        },
+      },{id: "post-a-post-with-diagrams",
+        
+          title: "a post with diagrams",
+        
+        description: "an example of a blog post with diagrams",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2021/diagrams/";
+          
+        },
+      },{id: "post-a-distill-style-blog-post",
+        
+          title: "a distill-style blog post",
+        
+        description: "an example of a distill-style blog post and main elements",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2021/distill/";
+          
+        },
+      },{id: "post-a-post-with-twitter",
+        
+          title: "a post with twitter",
+        
+        description: "an example of a blog post with twitter",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/twitter/";
+          
+        },
+      },{id: "post-a-post-with-disqus-comments",
+        
+          title: "a post with disqus comments",
+        
+        description: "an example of a blog post with disqus comments",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/disqus-comments/";
+          
+        },
+      },{id: "post-a-post-with-math",
+        
+          title: "a post with math",
+        
+        description: "an example of a blog post with some math",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/math/";
+          
+        },
+      },{id: "post-a-post-with-code",
+        
+          title: "a post with code",
+        
+        description: "an example of a blog post with some code",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/code/";
+          
+        },
+      },{id: "post-a-post-with-images",
+        
+          title: "a post with images",
+        
+        description: "this is what included images could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/images/";
+          
+        },
+      },{id: "post-a-post-with-formatting-and-links",
+        
+          title: "a post with formatting and links",
+        
+        description: "march & april, looking forward to summer",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/formatting-and-links/";
+          
+        },
+      },{id: "books-the-godfather",
+          title: 'The Godfather',
+          description: "",
+          section: "Books",handler: () => {
+              window.location.href = "/books/the_godfather/";
+            },},{id: "news-a-simple-inline-announcement",
+          title: 'A simple inline announcement.',
+          description: "",
+          section: "News",},{id: "news-a-long-announcement-with-details",
+          title: 'A long announcement with details',
+          description: "",
+          section: "News",handler: () => {
+              window.location.href = "/news/announcement_2/";
+            },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
+          title: 'A simple inline announcement with Markdown emoji! <img class="emoji" title=":sparkles:" alt=":sparkles:" src="https://github.githubassets.com/images/icons/emoji/unicode/2728.png" height="20" width="20"> <img class="emoji" title=":smile:" alt=":smile:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f604.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "projects-ecc-public-key-cryptography",
+          title: 'ECC Public-Key Cryptography',
+          description: "A toy example of elliptic-curve scalar multiplication and statistical property exploration.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/1_project/";
+            },},{id: "projects-wallet-pipeline-amp-key-derivation",
+          title: 'Wallet Pipeline &amp; Key Derivation',
+          description: "Research on how Ethereum wallets handle hashing, seeds, and cryptographic primitives.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/2_project/";
+            },},{id: "projects-encryption-amp-cryptanalysis",
+          title: 'Encryption &amp; Cryptanalysis',
+          description: "Comparing ECC and Caesar ciphers, statistical leaks, and key-space attacks.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/3_project/";
+            },},{id: "projects-stochastic-penetration-models",
+          title: 'Stochastic Penetration Models',
+          description: "Simulating network breaches using Bernoulli and Rademacher stochastic processes.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework3/";
+            },},{id: "projects-welford-39-s-algorithm-amp-sampling-distributions",
+          title: 'Welford&#39;s Algorithm &amp; Sampling Distributions',
+          description: "Online variance computation and empirical verification of estimator unbiasedness and consistency across multi-system penetration trajectories.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework4/";
+            },},{id: "projects-riemann-vs-lebesgue-integration-amp-normal-cdf-approximations",
+          title: 'Riemann vs. Lebesgue Integration &amp; Normal CDF Approximations',
+          description: "Comparative numerical measure theory, Lebesgue-Riemann integration engine, and non-elementary Standard Normal CDF algorithms.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework5/";
+            },},{id: "projects-statistical-independence-amp-contingency-analysis",
+          title: 'Statistical Independence &amp; Contingency Analysis',
+          description: "Programmatic contingency table construction, marginal and conditional frequency profiling, Pearson's Chi-square test, and causal inference discussion.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework6/";
+            },},{id: "projects-modes-of-convergence-amp-bayesian-statistical-inference",
+          title: 'Modes of Convergence &amp; Bayesian Statistical Inference',
+          description: "Convergence of random variables (LLN, CLT and the √n scaling) and Bayesian updating with prior, likelihood and posterior.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework7/";
+            },},{id: "projects-correlation-ordinary-least-squares-regression-amp-independence",
+          title: 'Correlation, Ordinary Least Squares Regression &amp; Independence',
+          description: "Analytical derivation of OLS regression parameters, dual regression lines, geometric mean verification of Pearson's r, and formal proof that statistical independence implies uncorrelation.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework8/";
+            },},{id: "teachings-data-science-fundamentals",
+          title: 'Data Science Fundamentals',
+          description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/data-science-fundamentals/";
+            },},{id: "teachings-introduction-to-machine-learning",
+          title: 'Introduction to Machine Learning',
+          description: "This course provides an introduction to machine learning concepts, algorithms, and applications. Students will learn about supervised and unsupervised learning, model evaluation, and practical implementations.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/introduction-to-machine-learning/";
+            },},{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/assets/pdf/CV_Europeo%20Matteo%20Sulmona.pdf", "_blank");
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%73%75%6C%6D%6F%6E%61.%32%33%34%37%32%31%34@%73%74%75%64%65%6E%74%69.%75%6E%69%72%6F%6D%61%31.%69%74", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/matteo-sulmona-6a095633a", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

@@ -6,7 +6,7 @@ img: assets/img/hmw8.jpg
 importance: 8
 category: Statistics
 permalink: /projects/homework8/
-giscus_comments: true
+giscus_comments: false
 ---
 
 This assignment examines the mathematical connection between **linear correlation** and **Ordinary Least Squares (OLS) regression**. We derive the closed-form OLS estimators $$(a, b)$$ by minimizing the residual sum of squares, contrast the direct ($$Y$$ on $$X$$) and inverse ($$X$$ on $$Y$$) regression lines, prove that Pearson's correlation coefficient $$r$$ equals the signed geometric mean of the two regression slopes, and demonstrate formally why statistical independence implies uncorrelation while the converse fails in general.
@@ -45,24 +45,26 @@ $$
 
 1. **Boundedness via Cauchy–Schwarz ($$-1 \le r \le 1$$):**
    By the Cauchy–Schwarz inequality in $$\mathbb{R}^n$$ applied to the centered vectors $$\tilde{\mathbf{x}} = (x_1 - \bar{x}, \dots, x_n - \bar{x})^\top$$ and $$\tilde{\mathbf{y}} = (y_1 - \bar{y}, \dots, y_n - \bar{y})^\top$$:
+
    $$
-   \left|\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle\right| \le \|\tilde{\mathbf{x}}\|_2 \, \|\tilde{\mathbf{y}}\|_2 \iff |S_{xy}| \le \sqrt{S_{xx} \, S_{yy}} \iff -1 \le r \le 1
+   \lvert\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle\rvert \le \lVert\tilde{\mathbf{x}}\rVert_2 \, \lVert\tilde{\mathbf{y}}\rVert_2 \iff \lvert S_{xy}\rvert \le \sqrt{S_{xx} \, S_{yy}} \iff -1 \le r \le 1
    $$
-   Equality $$|r| = 1$$ holds if and only if $$\tilde{\mathbf{y}} = c\,\tilde{\mathbf{x}}$$ for some scalar $$c \neq 0$$, meaning all observations lie strictly on a non-horizontal, non-vertical straight line.
+
+   Equality $$\lvert r\rvert = 1$$ holds if and only if $$\tilde{\mathbf{y}} = c\,\tilde{\mathbf{x}}$$ for some scalar $$c \neq 0$$, meaning all observations lie strictly on a non-horizontal, non-vertical straight line; in that case $$r = +1$$ if $$c > 0$$ and $$r = -1$$ if $$c < 0$$.
 2. **Geometric Interpretation:**
-   $$r = \frac{\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle}{\|\tilde{\mathbf{x}}\|_2 \|\tilde{\mathbf{y}}\|_2} = \cos\theta$$ is the cosine of the angle $$\theta \in [0, \pi]$$ between the mean-centered data vectors in $$\mathbb{R}^n$$. Orthogonality ($$\theta = \pi/2$$) corresponds to $$r = 0$$.
+   $$r = \frac{\langle \tilde{\mathbf{x}}, \tilde{\mathbf{y}} \rangle}{\lVert\tilde{\mathbf{x}}\rVert_2 \lVert\tilde{\mathbf{y}}\rVert_2} = \cos\theta$$ is the cosine of the angle $$\theta \in [0, \pi]$$ between the mean-centered data vectors in $$\mathbb{R}^n$$. Orthogonality ($$\theta = \pi/2$$) corresponds to $$r = 0$$.
 3. **Affine Invariance:**
-   For any linear rescalings $$U = \alpha_1 + \beta_1 X$$ and $$V = \alpha_2 + \beta_2 Y$$ with $$\beta_1, \beta_2 \neq 0$$, $$r_{U,V} = \text{sgn}(\beta_1 \beta_2)\,r_{X,Y}$$. Thus $$r$$ is invariant to unit conversions (e.g., Celsius to Fahrenheit, meters to inches).
+   For any linear rescalings $$U = \alpha_1 + \beta_1 X$$ and $$V = \alpha_2 + \beta_2 Y$$ with $$\beta_1, \beta_2 \neq 0$$, $$r_{U,V} = \text{sgn}(\beta_1 \beta_2)\,r_{X,Y}$$. Thus $$r$$ is invariant to unit conversions (e.g., Celsius to Fahrenheit, meters to inches), which have $$\beta_1 \beta_2 > 0$$.
 
 #### Structural Relationship Between Correlation and Linear Regression
 
-While **correlation** treats $$X$$ and $$Y$$ symmetrically to quantify the strength and direction of linear association, **linear regression** is asymmetric: it designates a predictor (explanatory variable) and a response (dependent variable) to predict conditional expectation. Passing to standardized variables $$z_{x,i} = \frac{x_i - \bar{x}}{s_x}$$ and $$z_{y,i} = \frac{y_i - \bar{y}}{s_y}$$ (where $$s_x = \sqrt{S_{xx}/(n-1)}$$ and $$s_y = \sqrt{S_{yy}/(n-1)}$$), the least-squares regression line takes the symmetric standardized form:
+While **correlation** treats $$X$$ and $$Y$$ symmetrically to quantify the strength and direction of linear association, **linear regression** is asymmetric: it designates a predictor (explanatory variable) and a response (dependent variable) to predict conditional expectation. Passing to standardized variables $$z_{x,i} = \frac{x_i - \bar{x}}{s_x}$$ and $$z_{y,i} = \frac{y_i - \bar{y}}{s_y}$$ (where $$s_x = \sqrt{S_{xx}/(n-1)}$$ and $$s_y = \sqrt{S_{yy}/(n-1)}$$), the least-squares regression line of $$Y$$ on $$X$$ takes the simple standardized form, with slope equal to $$r$$ and zero intercept:
 
 $$
 \hat{z}_y = r \, z_x \qquad \Longleftrightarrow \qquad \frac{\hat{y} - \bar{y}}{s_y} = r \left(\frac{x - \bar{x}}{s_x}\right)
 $$
 
-This reveals **regression toward the mean**: whenever $$|r| < 1$$, a predictor observation $$k$$ standard deviations away from $$\bar{x}$$ predicts a response only $$r \cdot k$$ standard deviations away from $$\bar{y}$$. Furthermore, partitioning total response variation ($$TSS = \sum (y_i - \bar{y})^2$$) into explained variation ($$ESS = \sum (\hat{y}_i - \bar{y})^2$$) and residual variation ($$RSS = \sum (y_i - \hat{y}_i)^2$$) yields the **Coefficient of Determination**:
+This reveals **regression toward the mean**: whenever $$\lvert r\rvert < 1$$, a predictor observation $$k$$ standard deviations away from $$\bar{x}$$ predicts a response only $$r \cdot k$$ standard deviations away from $$\bar{y}$$. Furthermore, partitioning total response variation ($$TSS = \sum (y_i - \bar{y})^2$$) into explained variation ($$ESS = \sum (\hat{y}_i - \bar{y})^2$$) and residual variation ($$RSS = \sum (y_i - \hat{y}_i)^2$$) yields, for simple linear regression with an intercept, the **Coefficient of Determination**:
 
 $$
 R^2 = \frac{ESS}{TSS} = 1 - \frac{RSS}{TSS} = r^2
@@ -72,14 +74,14 @@ Thus, $$r^2 \in [0, 1]$$ equals the exact proportion of sample variance in $$Y$$
 
 <div class="my-4 p-4 rounded z-depth-1" style="background-color: rgba(128,128,128,0.03); border: 1px solid rgba(150,150,150,0.25);" markdown="0">
     <div class="row align-items-stretch">
-        
+
         <!-- LEFT PANEL: DUAL REGRESSION LINES -->
-        <div class="col-md-6 mb-4 mb-md-0 d-flex flex-column justify-content-between border-right-md" style="border-color: rgba(150,150,150,0.2);">
+        <div class="col-md-6 mb-4 mb-md-0 d-flex flex-column justify-content-between">
             <div class="text-center mb-2">
                 <span class="badge badge-primary px-3 py-2 font-weight-bold" style="background-color: #3498db; font-size: 0.85rem;">
                     DUAL OLS REGRESSION LINES (0 &lt; r &lt; 1)
                 </span>
-                <p class="small text-muted mt-2 mb-0">Vertical vs. Horizontal Residual Minimization Intersecting at (x̄, ȳ)</p>
+                <p class="small text-muted mt-2 mb-0">Vertical vs. Horizontal Residual Minimization Intersecting at (x̄, ȳ)</p>
             </div>
 
             <svg viewBox="0 0 360 215" class="w-100 mt-auto" style="max-height: 215px; display: block; overflow: visible;">
@@ -99,11 +101,11 @@ Thus, $$r^2 \in [0, 1]$$ equals the exact proportion of sample variance in $$Y$$
 
                 <!-- Line 1: Y on X (shallower slope r * sy/sx) -->
                 <line x1="65" y1="152" x2="315" y2="48" stroke="#3498db" stroke-width="2.4" />
-                <text x="275" y="38" fill="#3498db" font-size="10" font-weight="bold">ŷ = a + b_{Y|X} x</text>
+                <text x="225" y="152" fill="#3498db" font-size="10" font-weight="bold">ŷ = a<tspan dy="2.5" font-size="7">Y|X</tspan><tspan dy="-2.5"> + b</tspan><tspan dy="2.5" font-size="7">Y|X</tspan><tspan dy="-2.5"> x</tspan></text>
 
                 <!-- Line 2: X on Y (steeper slope sy / (r * sx)) -->
                 <line x1="105" y1="172" x2="275" y2="28" stroke="#9b59b6" stroke-width="2.4" stroke-dasharray="5,3" />
-                <text x="210" y="22" fill="#9b59b6" font-size="10" font-weight="bold">x̂ = c + b_{X|Y} y</text>
+                <text x="195" y="20" fill="#9b59b6" font-size="10" font-weight="bold">x̂ = a<tspan dy="2.5" font-size="7">X|Y</tspan><tspan dy="-2.5"> + b</tspan><tspan dy="2.5" font-size="7">X|Y</tspan><tspan dy="-2.5"> y</tspan></text>
 
                 <!-- Vertical residual illustration -->
                 <line x1="155" y1="130" x2="155" y2="115" stroke="#e74c3c" stroke-width="1.8" />
@@ -115,7 +117,7 @@ Thus, $$r^2 \in [0, 1]$$ equals the exact proportion of sample variance in $$Y$$
 
                 <!-- Centroid (x_bar, y_bar) -->
                 <circle cx="190" cy="100" r="5" fill="#2ecc71" stroke="#ffffff" stroke-width="1.2" />
-                <text x="198" y="109" fill="#2ecc71" font-size="10" font-weight="bold">(x̄, ȳ)</text>
+                <text x="198" y="109" fill="#2ecc71" font-size="10" font-weight="bold">(x̄, ȳ)</text>
             </svg>
         </div>
 
@@ -129,14 +131,15 @@ Thus, $$r^2 \in [0, 1]$$ equals the exact proportion of sample variance in $$Y$$
             </div>
 
             <svg viewBox="0 0 360 215" class="w-100 mt-auto" style="max-height: 215px; display: block; overflow: visible;">
-                <!-- Axes -->
-                <line x1="45" y1="175" x2="335" y2="175" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
+                <!-- Axes (X axis passes through the vertex of the parabola, i.e. Y = 0) -->
+                <line x1="45" y1="160" x2="335" y2="160" stroke="currentColor" stroke-opacity="0.4" stroke-width="2" />
                 <line x1="190" y1="185" x2="190" y2="20" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="3,3" />
-                <text x="330" y="191" fill="currentColor" font-size="11" font-weight="bold">X</text>
-                <text x="196" y="25" fill="currentColor" font-size="11" font-weight="bold">Y = X²</text>
+                <text x="330" y="176" fill="currentColor" font-size="11" font-weight="bold">X</text>
+                <text x="196" y="25" fill="currentColor" font-size="11" font-weight="bold">Y</text>
 
                 <!-- Parabola curve -->
                 <path d="M 80 45 Q 190 275, 300 45" fill="none" stroke="#9b59b6" stroke-width="2" stroke-opacity="0.6" />
+                <text x="305" y="40" fill="#9b59b6" font-size="10" font-weight="bold">Y = X²</text>
 
                 <!-- Symmetric points -->
                 <circle cx="90" cy="63" r="4" fill="#9b59b6"/>
@@ -147,9 +150,9 @@ Thus, $$r^2 \in [0, 1]$$ equals the exact proportion of sample variance in $$Y$$
                 <circle cx="260" cy="108" r="4" fill="#9b59b6"/>
                 <circle cx="290" cy="63" r="4" fill="#9b59b6"/>
 
-                <!-- Flat OLS Regression Line y = E[Y] -->
+                <!-- Flat OLS Regression Line y = mean of Y -->
                 <line x1="65" y1="113" x2="315" y2="113" stroke="#e74c3c" stroke-width="2.4" stroke-dasharray="6,3" />
-                <text x="235" y="103" fill="#e74c3c" font-size="10" font-weight="bold">ŷ = ȳ (Slope b = 0, r = 0)</text>
+                <text x="215" y="103" fill="#e74c3c" font-size="10" font-weight="bold">ŷ = ȳ (slope b = 0, r = 0)</text>
             </svg>
         </div>
 
@@ -192,10 +195,10 @@ $$
 \sum_{i=1}^n x_i y_i = (\bar{y} - b\bar{x}) \sum_{i=1}^n x_i + b \sum_{i=1}^n x_i^2 \implies \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = b \left(\sum_{i=1}^n x_i^2 - n\bar{x}^2\right)
 $$
 
-Using the algebraic identities $$\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) = \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = S_{xy}$$ and $$\sum_{i=1}^n (x_i - \bar{x})^2 = \sum_{i=1}^n x_i^2 - n\bar{x}^2 = S_{xx}$$, assuming $$S_{xx} > 0$$, we obtain:
+Using the algebraic identities $$\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) = \sum_{i=1}^n x_i y_i - n\bar{x}\bar{y} = S_{xy}$$ and $$\sum_{i=1}^n (x_i - \bar{x})^2 = \sum_{i=1}^n x_i^2 - n\bar{x}^2 = S_{xx}$$, assuming $$S_{xx} > 0$$ (i.e., at least two distinct values of $$x_i$$), we obtain:
 
 $$
-b_{Y|X} = \frac{S_{xy}}{S_{xx}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2} = r \frac{s_y}{s_x}, \qquad a_{Y|X} = \bar{y} - b_{Y|X}\bar{x}
+b_{Y\mid X} = \frac{S_{xy}}{S_{xx}} = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^n (x_i - \bar{x})^2} = r \frac{s_y}{s_x}, \qquad a_{Y\mid X} = \bar{y} - b_{Y\mid X}\bar{x}
 $$
 
 **Step 3 — Second-Order Sufficiency (Strict Convexity):**
@@ -205,40 +208,40 @@ $$
 \mathbf{H} = \begin{pmatrix} \frac{\partial^2 \mathcal{J}}{\partial a^2} & \frac{\partial^2 \mathcal{J}}{\partial a \partial b} \\ \frac{\partial^2 \mathcal{J}}{\partial b \partial a} & \frac{\partial^2 \mathcal{J}}{\partial b^2} \end{pmatrix} = \begin{pmatrix} 2n & 2\sum x_i \\ 2\sum x_i & 2\sum x_i^2 \end{pmatrix}, \qquad \det(\mathbf{H}) = 4n \sum_{i=1}^n (x_i - \bar{x})^2 = 4n S_{xx} > 0
 $$
 
-Hence $$(a_{Y|X}, b_{Y|X})$$ is the unique global minimizer of $$\mathcal{J}(a, b)$$.
+Since $$2n > 0$$ and $$\det(\mathbf{H}) > 0$$, $$\mathbf{H}$$ is positive definite, hence $$(a_{Y\mid X}, b_{Y\mid X})$$ is the unique global minimizer of $$\mathcal{J}(a, b)$$.
 
 #### Both Regression Lines & Verification of the Geometric Mean Identity
 
-By symmetry, reversing the roles of predictor and response defines the **inverse regression line of $$X$$ on $$Y$$**, which minimizes the sum of squared **horizontal** residuals $$\sum_{i=1}^n (x_i - a_{X|Y} - b_{X|Y} y_i)^2$$:
+By symmetry, reversing the roles of predictor and response defines the **inverse regression line of $$X$$ on $$Y$$**, which minimizes the sum of squared **horizontal** residuals $$\sum_{i=1}^n (x_i - a_{X\mid Y} - b_{X\mid Y} y_i)^2$$:
 
 | Regression Direction | Objective Minimized | Regression Equation | Slope Coefficient | Intercept Coefficient |
 | :--- | :--- | :--- | :--- | :--- |
-| **Direct ($$Y$$ on $$X$$)** | Vertical RSS $$\sum (y_i - \hat{y}_i)^2$$ | $$\hat{y} = a_{Y|X} + b_{Y|X} x$$ | $$b_{Y|X} = \frac{S_{xy}}{S_{xx}} = r \frac{s_y}{s_x}$$ | $$a_{Y|X} = \bar{y} - b_{Y|X}\bar{x}$$ |
-| **Inverse ($$X$$ on $$Y$$)** | Horizontal RSS $$\sum (x_i - \hat{x}_i)^2$$ | $$\hat{x} = a_{X|Y} + b_{X|Y} y$$ | $$b_{X|Y} = \frac{S_{xy}}{S_{yy}} = r \frac{s_x}{s_y}$$ | $$a_{X|Y} = \bar{x} - b_{X|Y}\bar{y}$$ |
+| **Direct ($$Y$$ on $$X$$)** | Vertical RSS $$\sum (y_i - \hat{y}_i)^2$$ | $$\hat{y} = a_{Y\mid X} + b_{Y\mid X} x$$ | $$b_{Y\mid X} = \frac{S_{xy}}{S_{xx}} = r \frac{s_y}{s_x}$$ | $$a_{Y\mid X} = \bar{y} - b_{Y\mid X}\bar{x}$$ |
+| **Inverse ($$X$$ on $$Y$$)** | Horizontal RSS $$\sum (x_i - \hat{x}_i)^2$$ | $$\hat{x} = a_{X\mid Y} + b_{X\mid Y} y$$ | $$b_{X\mid Y} = \frac{S_{xy}}{S_{yy}} = r \frac{s_x}{s_y}$$ | $$a_{X\mid Y} = \bar{x} - b_{X\mid Y}\bar{y}$$ |
 
 **Algebraic Verification that $$r$$ Equals the Geometric Mean of the Regression Coefficients:**
-Multiplying the two regression slopes $$b_{Y|X}$$ and $$b_{X|Y}$$ yields:
+Multiplying the two regression slopes $$b_{Y\mid X}$$ and $$b_{X\mid Y}$$ yields:
 
 $$
-b_{Y|X} \cdot b_{X|Y} = \left(\frac{S_{xy}}{S_{xx}}\right) \cdot \left(\frac{S_{xy}}{S_{yy}}\right) = \frac{S_{xy}^2}{S_{xx} \, S_{yy}} = \left(\frac{S_{xy}}{\sqrt{S_{xx} \, S_{yy}}}\right)^2 = r^2
+b_{Y\mid X} \cdot b_{X\mid Y} = \left(\frac{S_{xy}}{S_{xx}}\right) \cdot \left(\frac{S_{xy}}{S_{yy}}\right) = \frac{S_{xy}^2}{S_{xx} \, S_{yy}} = \left(\frac{S_{xy}}{\sqrt{S_{xx} \, S_{yy}}}\right)^2 = r^2
 $$
 
 Equivalently, in terms of sample standard deviations:
 
 $$
-b_{Y|X} \cdot b_{X|Y} = \left(r \frac{s_y}{s_x}\right)\left(r \frac{s_x}{s_y}\right) = r^2
+b_{Y\mid X} \cdot b_{X\mid Y} = \left(r \frac{s_y}{s_x}\right)\left(r \frac{s_x}{s_y}\right) = r^2
 $$
 
-Since $$S_{xx} > 0$$ and $$S_{yy} > 0$$, both $$b_{Y|X}$$ and $$b_{X|Y}$$ share the exact same algebraic sign as $$S_{xy}$$ (and hence $$r$$), so their product $$b_{Y|X} b_{X|Y} = r^2 \ge 0$$ is always non-negative. Taking the signed geometric mean recovers $$r$$ identically:
+Since $$S_{xx} > 0$$ and $$S_{yy} > 0$$, both $$b_{Y\mid X}$$ and $$b_{X\mid Y}$$ share the exact same algebraic sign as $$S_{xy}$$ (and hence $$r$$), so their product $$b_{Y\mid X} b_{X\mid Y} = r^2 \ge 0$$ is always non-negative. Taking the signed geometric mean recovers $$r$$ identically:
 
 $$
-\text{sgn}(b_{Y|X}) \sqrt{b_{Y|X} \cdot b_{X|Y}} = \text{sgn}(r)\sqrt{r^2} = \text{sgn}(r)\,|r| = r
+\text{sgn}(b_{Y\mid X}) \sqrt{b_{Y\mid X} \cdot b_{X\mid Y}} = \text{sgn}(r)\sqrt{r^2} = \text{sgn}(r)\,\lvert r\rvert = r
 $$
 
 * **Geometric Consequences:**
-  1. When $$r = \pm 1$$, $$b_{X|Y} = 1/b_{Y|X}$$, so both regression lines collapse onto a single exact line.
-  2. When $$0 < |r| < 1$$, plotting the second line in the $$(x, y)$$-plane gives $$y = -\frac{a_{X|Y}}{b_{X|Y}} + \frac{1}{b_{X|Y}} x$$ with slope $$\frac{1}{b_{X|Y}} = \frac{s_y}{r s_x}$$, which is strictly steeper than $$b_{Y|X} = r\frac{s_y}{s_x}$$ by a factor of $$1/r^2 > 1$$.
-  3. When $$r = 0$$, $$b_{Y|X} = 0$$ (horizontal line $$y = \bar{y}$$) and $$b_{X|Y} = 0$$ (vertical line $$x = \bar{x}$$), making the two regression lines perpendicular.
+  1. When $$r = \pm 1$$, $$b_{X\mid Y} = 1/b_{Y\mid X}$$, so both regression lines collapse onto a single exact line.
+  2. When $$0 < \lvert r\rvert < 1$$, plotting the second line in the $$(x, y)$$-plane gives $$y = -\frac{a_{X\mid Y}}{b_{X\mid Y}} + \frac{1}{b_{X\mid Y}} x$$ with slope $$\frac{1}{b_{X\mid Y}} = \frac{s_y}{r s_x}$$. It has the same sign as $$b_{Y\mid X} = r\frac{s_y}{s_x}$$ but is strictly steeper in absolute value, by a factor of $$1/r^2 > 1$$.
+  3. When $$r = 0$$, $$b_{Y\mid X} = 0$$ (horizontal line $$y = \bar{y}$$) and $$b_{X\mid Y} = 0$$ (vertical line $$x = \bar{x}$$), making the two regression lines perpendicular.
 
 ---
 
@@ -246,20 +249,20 @@ $$
 
 #### Theorem & Formal Proof
 
-**Theorem:** Let $$X$$ and $$Y$$ be two random variables defined on a probability space $$(\Omega, \mathcal{F}, P)$$ with finite second moments ($$\mathbb{E}[X^2] < \infty$$, $$\mathbb{E}[Y^2] < \infty$$) and positive variances ($$\sigma_X, \sigma_Y > 0$$). If $$X$$ and $$Y$$ are **statistically independent** ($$X \perp\mkern-9mu\perp Y$$), then they are **uncorrelated**:
+**Theorem:** Let $$X$$ and $$Y$$ be two random variables defined on a probability space $$(\Omega, \mathcal{F}, P)$$ with finite second moments ($$\mathbb{E}[X^2] < \infty$$, $$\mathbb{E}[Y^2] < \infty$$) and positive variances ($$\sigma_X, \sigma_Y > 0$$). If $$X$$ and $$Y$$ are **statistically independent** ($$X \perp\!\!\!\perp Y$$), then they are **uncorrelated**:
 
 $$
-X \perp\mkern-9mu\perp Y \implies \text{Cov}(X, Y) = 0 \implies \rho_{X,Y} = 0
+X \perp\!\!\!\perp Y \implies \text{Cov}(X, Y) = 0 \implies \rho_{X,Y} = 0
 $$
 
 **Proof (Continuous Case via Joint Density Factorization):**
-By definition, statistical independence $$X \perp\mkern-9mu\perp Y$$ implies that the joint probability density function factorizes everywhere into the product of the marginal densities:
+Independence means $$P(X \in A, Y \in B) = P(X \in A)\,P(Y \in B)$$ for all Borel sets $$A, B$$. When $$(X, Y)$$ admits a joint density, this is equivalent to the factorization, for almost every $$(x, y) \in \mathbb{R}^2$$, of the joint density into the product of the marginal densities:
 
 $$
-f_{X,Y}(x, y) = f_X(x) \, f_Y(y) \qquad \forall \, (x, y) \in \mathbb{R}^2
+f_{X,Y}(x, y) = f_X(x) \, f_Y(y)
 $$
 
-Because $$\mathbb{E}[|X|] \le \sqrt{\mathbb{E}[X^2]} < \infty$$ and $$\mathbb{E}[|Y|] \le \sqrt{\mathbb{E}[Y^2]} < \infty$$, the product function $$(x, y) \mapsto x y f_X(x) f_Y(y)$$ is integrable on $$\mathbb{R}^2$$. Applying Fubini's theorem to separate the iterated integral:
+Because $$\mathbb{E}[\lvert X\rvert] \le \sqrt{\mathbb{E}[X^2]} < \infty$$ and $$\mathbb{E}[\lvert Y\rvert] \le \sqrt{\mathbb{E}[Y^2]} < \infty$$ (Cauchy–Schwarz / Jensen), Tonelli's theorem gives $$\iint \lvert x y\rvert f_X(x) f_Y(y)\,dx\,dy = \mathbb{E}[\lvert X\rvert]\,\mathbb{E}[\lvert Y\rvert] < \infty$$, so the function $$(x, y) \mapsto x y f_X(x) f_Y(y)$$ is integrable on $$\mathbb{R}^2$$. Fubini's theorem then allows us to separate the iterated integral:
 
 $$
 \begin{aligned}
@@ -270,7 +273,7 @@ $$
 \end{aligned}
 $$
 
-*(For discrete random variables, replacing integrals with double sums over the joint PMF $$p_{X,Y}(x,y) = p_X(x)p_Y(y)$$ yields $$\mathbb{E}[XY] = \sum_x \sum_y x y p_X(x) p_Y(y) = \left(\sum_x x p_X(x)\right)\left(\sum_y y p_Y(y)\right) = \mathbb{E}[X]\mathbb{E}[Y]$$ identically.)*
+*(For discrete random variables, replacing integrals with double sums over the joint PMF $$p_{X,Y}(x,y) = p_X(x)p_Y(y)$$ yields $$\mathbb{E}[XY] = \sum_x \sum_y x y p_X(x) p_Y(y) = \left(\sum_x x p_X(x)\right)\left(\sum_y y p_Y(y)\right) = \mathbb{E}[X]\mathbb{E}[Y]$$ identically. In full generality, independence means that the joint law of $$(X,Y)$$ is the product measure of the two marginal laws, and the same Fubini argument applies.)*
 
 Substituting $$\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]$$ into the covariance identity gives:
 
@@ -288,17 +291,25 @@ $$
 
 Uncorrelatedness ($$\rho_{X,Y} = 0$$) rules out *linear* association only; it does **not** imply statistical independence:
 
-* **Explicit Counterexample:** Let $$X \sim \text{Uniform}(-1, 1)$$ (so $$f_X(x) = \frac{1}{2}$$ on $$[-1, 1]$$, symmetric around $$0$$) and define $$Y = X^2$$. Clearly $$Y$$ is completely determined by $$X$$ ($$P(Y \le 0.25 \mid X = 0.1) = 1 \neq P(Y \le 0.25) = 0.5$$), so $$X \not\perp Y$$. Yet by odd-function symmetry:
+* **Explicit Counterexample:** Let $$X \sim \text{Uniform}(-1, 1)$$ (so $$f_X(x) = \frac{1}{2}$$ on $$[-1, 1]$$, symmetric around $$0$$) and define $$Y = X^2$$. Then $$Y$$ is completely determined by $$X$$, so the two variables are not independent. Formally, since $$Y > 0.25 \iff \lvert X\rvert > 0.5$$:
+
+  $$
+  P(X \in [0, 0.1],\; Y > 0.25) = 0 \;\neq\; P(X \in [0, 0.1])\,P(Y > 0.25) = 0.05 \cdot 0.5 = 0.025
+  $$
+
+  Yet by odd-function symmetry:
+
   $$
   \mathbb{E}[X] = \int_{-1}^1 \frac{x}{2}\,dx = 0, \qquad \mathbb{E}[XY] = \mathbb{E}[X^3] = \int_{-1}^1 \frac{x^3}{2}\,dx = 0 \implies \text{Cov}(X, Y) = 0 \implies \rho_{X,Y} = 0
   $$
-* **Bivariate Normal Exception:** If $$(X, Y)$$ jointly follow a **bivariate normal distribution** $$\mathcal{N}_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})$$, the off-diagonal covariance entry $$\Sigma_{12} = \rho \sigma_X \sigma_Y = 0$$ causes the joint exponential density to factorize into marginals, making $$\rho_{X,Y} = 0 \iff X \perp\mkern-9mu\perp Y$$ an exact equivalence.
+
+* **Bivariate Normal Exception:** If $$(X, Y)$$ are **jointly** bivariate normal, $$\mathcal{N}_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})$$ with $$\sigma_X, \sigma_Y > 0$$ and $$\lvert\rho\rvert < 1$$, the off-diagonal covariance entry $$\Sigma_{12} = \rho \sigma_X \sigma_Y = 0$$ causes the joint density to factorize into the product of the marginals, making $$\rho_{X,Y} = 0 \iff X \perp\!\!\!\perp Y$$ an exact equivalence. Joint normality is essential: two variables that are each normally distributed *marginally* can be uncorrelated yet dependent.
 
 ---
 
 ### 4. Interactive Dual-Regression & Correlation Verification Suite
 
-Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** below to compute both OLS regression lines ($$Y$$ on $$X$$ and $$X$$ on $$Y$$), visualize their intersection at the centroid $$(\bar{x}, \bar{y})$$, and verify numerically that $$r = \text{sgn}(b_{Y|X})\sqrt{b_{Y|X} \cdot b_{X|Y}}$$.
+Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** below to compute both OLS regression lines ($$Y$$ on $$X$$ and $$X$$ on $$Y$$), visualize their intersection at the centroid $$(\bar{x}, \bar{y})$$, and verify numerically that $$r = \text{sgn}(b_{Y\mid X})\sqrt{b_{Y\mid X} \cdot b_{X\mid Y}}$$.
 
 <div class="card py-4 my-4 z-depth-1" style="background-color: transparent; border: 1px solid rgba(150,150,150,0.3);" markdown="0">
     <h5 class="text-center mb-4 font-weight-bold">Bivariate Regression & Correlation Geometric Mean Engine</h5>
@@ -325,8 +336,8 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
                 <label class="font-weight-bold d-block text-center">Sample Size (n): <span id="regNVal" style="color: #3498db;">40</span></label>
                 <input type="range" id="regNRange" class="custom-range" min="10" max="150" step="5" value="40" oninput="document.getElementById('regNVal').innerText = this.value; runRegressionEngine();">
             </div>
-            <div class="col-md-5 text-center">
-                <label class="font-weight-bold d-block text-center">Noise Dispersion (σₑ): <span id="regNoiseVal" style="color: #9b59b6;">1.20</span></label>
+            <div class="col-md-5 text-center" id="regNoiseCol">
+                <label class="font-weight-bold d-block text-center">Noise Dispersion (σ<sub>e</sub>): <span id="regNoiseVal" style="color: #9b59b6;">1.20</span></label>
                 <input type="range" id="regNoiseRange" class="custom-range" min="0.10" max="4.00" step="0.10" value="1.20" oninput="document.getElementById('regNoiseVal').innerText = parseFloat(this.value).toFixed(2); runRegressionEngine();">
             </div>
         </div>
@@ -334,7 +345,7 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
         <!-- Custom Dataset Textarea (Shown when 'custom' is selected) -->
         <div id="regCustomBox" class="mb-3 mx-auto text-center" style="display: none; max-width: 650px;">
             <label class="font-weight-bold d-block text-center">Enter Bivariate Pairs <code>x, y</code> (one observation per line):</label>
-            <textarea id="regCustomInput" rows="5" class="form-control font-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runRegressionEngine()">1.0, 2.3
+            <textarea id="regCustomInput" rows="5" class="form-control text-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runRegressionEngine()">1.0, 2.3
 2.0, 3.8
 3.0, 5.1
 4.0, 6.9
@@ -344,7 +355,7 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
 8.0, 12.6
 9.0, 14.1
 10.0, 15.8</textarea>
-            <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (minimum 2 distinct points).</small>
+            <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (decimal point, not decimal comma). Requires at least 2 distinct x values and 2 distinct y values.</small>
         </div>
 
         <!-- ROW 3: Resample Button -->
@@ -361,9 +372,9 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
                     <tr>
                         <th class="text-center">Sample Size (n)</th>
                         <th class="text-center">Centroid (x̄, ȳ)</th>
-                        <th class="text-center">Sₓₓ</th>
-                        <th class="text-center">Sᵧᵧ</th>
-                        <th class="text-center">Sₓᵧ</th>
+                        <th class="text-center">S<sub>xx</sub></th>
+                        <th class="text-center">S<sub>yy</sub></th>
+                        <th class="text-center">S<sub>xy</sub></th>
                         <th class="text-center">Coefficient of Det. (R² = r²)</th>
                     </tr>
                 </thead>
@@ -392,7 +403,7 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
                         <th class="text-center">Intercept (a)</th>
                         <th class="text-center">Slope Coefficient (b)</th>
                         <th class="text-center">Fitted Line Equation</th>
-                        <th class="text-center">Minimized Residual Sum (RSS)</th>
+                        <th class="text-center">Minimized Residual Sum of Squares (vertical for Line 1, horizontal for Line 2)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -400,14 +411,14 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
                         <td class="font-weight-bold text-center" style="color: #3498db;">Line 1: Y on X (Vertical OLS)</td>
                         <td id="line1A" class="text-center">-</td>
                         <td id="line1B" class="font-weight-bold text-center" style="color: #3498db;">-</td>
-                        <td id="line1Eq" class="font-monospace text-center">-</td>
+                        <td id="line1Eq" class="text-monospace text-center">-</td>
                         <td id="line1Rss" class="text-center">-</td>
                     </tr>
                     <tr>
                         <td class="font-weight-bold text-center" style="color: #9b59b6;">Line 2: X on Y (Horizontal OLS)</td>
                         <td id="line2A" class="text-center">-</td>
                         <td id="line2B" class="font-weight-bold text-center" style="color: #9b59b6;">-</td>
-                        <td id="line2Eq" class="font-monospace text-center">-</td>
+                        <td id="line2Eq" class="text-monospace text-center">-</td>
                         <td id="line2Rss" class="text-center">-</td>
                     </tr>
                 </tbody>
@@ -422,9 +433,9 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
             <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);">
                 <thead style="background-color: rgba(128,128,128,0.1);">
                     <tr>
-                        <th class="text-center">Slope Product (b_{Y|X} · b_{X|Y})</th>
-                        <th class="text-center">Signed Geometric Mean sgn(b)·√(b_{Y|X}·b_{X|Y})</th>
-                        <th class="text-center">Direct Pearson r = Sₓᵧ / √(Sₓₓ·Sᵧᵧ)</th>
+                        <th class="text-center">Slope Product (b<sub>Y|X</sub> · b<sub>X|Y</sub>)</th>
+                        <th class="text-center">Signed Geometric Mean sgn(b)·√(b<sub>Y|X</sub>·b<sub>X|Y</sub>)</th>
+                        <th class="text-center">Direct Pearson r = S<sub>xy</sub> / √(S<sub>xx</sub>·S<sub>yy</sub>)</th>
                         <th class="text-center">Absolute Discrepancy |r − GeomMean|</th>
                     </tr>
                 </thead>
@@ -433,7 +444,7 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
                         <td id="verProd" class="text-center">-</td>
                         <td id="verGeomMean" class="font-weight-bold text-center" style="color: #2ecc71;">-</td>
                         <td id="verDirectR" class="font-weight-bold text-center" style="color: #3498db;">-</td>
-                        <td id="verDiff" class="font-monospace text-center">-</td>
+                        <td id="verDiff" class="text-monospace text-center">-</td>
                     </tr>
                 </tbody>
             </table>
@@ -464,7 +475,7 @@ Select a preset bivariate dataset or enter **any custom set of `(x, y)` pairs** 
 
 <!-- Interactive Scripts -->
 {% raw %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 let dualRegChartInstance = null;
 
@@ -512,7 +523,7 @@ function parseCustomRegressionPoints(rawText) {
     for (let line of lines) {
         let trimmed = line.trim();
         if (!trimmed) continue;
-        let parts = trimmed.split(/[,;\t\s]+/);
+        let parts = trimmed.split(/[,;\s]+/);
         if (parts.length >= 2) {
             let xv = parseFloat(parts[0]);
             let yv = parseFloat(parts[1]);
@@ -533,9 +544,19 @@ function onRegModeChange() {
 
     document.getElementById("regCustomBox").style.display = isCustom ? "block" : "none";
     document.getElementById("regSlidersRow").style.display = isCustom ? "none" : "flex";
+    // Dataset 4 is deterministic: the noise slider has no effect there
+    document.getElementById("regNoiseCol").style.display = isQuad ? "none" : "block";
     document.getElementById("regResampleBtnRow").style.display = (isCustom || isQuad) ? "none" : "flex";
 
     runRegressionEngine();
+}
+
+function showRegError(message) {
+    const box = document.getElementById("regInterpretationBox");
+    if (box) {
+        box.style.borderTopColor = "#e74c3c";
+        box.innerHTML = `<strong>Invalid input:</strong> ${message}`;
+    }
 }
 
 function runRegressionEngine() {
@@ -547,13 +568,16 @@ function runRegressionEngine() {
     if (mode === "custom") {
         points = parseCustomRegressionPoints(document.getElementById("regCustomInput").value);
     } else {
-        const n = parseInt(document.getElementById("regNRange").value, 10);
+        const nSamples = parseInt(document.getElementById("regNRange").value, 10);
         const noiseSd = parseFloat(document.getElementById("regNoiseRange").value);
-        points = generateRegressionDataset(mode, n, noiseSd);
+        points = generateRegressionDataset(mode, nSamples, noiseSd);
     }
 
     const n = points.length;
-    if (n < 2) return;
+    if (n < 2) {
+        showRegError("at least 2 valid (x, y) pairs are required.");
+        return;
+    }
 
     // 1. Sample Means
     let sumX = 0.0, sumY = 0.0;
@@ -574,7 +598,14 @@ function runRegressionEngine() {
         Sxy += dx * dy;
     }
 
-    if (Sxx === 0 || Syy === 0) return;
+    if (Sxx === 0) {
+        showRegError("all x values are identical (S<sub>xx</sub> = 0), so the regression of Y on X is undefined.");
+        return;
+    }
+    if (Syy === 0) {
+        showRegError("all y values are identical (S<sub>yy</sub> = 0), so r and the regression of X on Y are undefined.");
+        return;
+    }
 
     // 3. Direct Pearson r
     const rDirect = Sxy / Math.sqrt(Sxx * Syy);
@@ -599,7 +630,7 @@ function runRegressionEngine() {
 
     // 7. Geometric Mean Verification
     const slopeProduct = b1 * b2;
-    const signFactor = Math.abs(Sxy) < 1e-14 ? 0.0 : (Sxy > 0 ? 1.0 : -1.0);
+    const signFactor = Math.abs(Sxy) < 1e-12 ? 0.0 : (Sxy > 0 ? 1.0 : -1.0);
     const geomMean = signFactor * Math.sqrt(Math.max(0.0, slopeProduct));
     const discrepancy = Math.abs(rDirect - geomMean);
 
@@ -637,7 +668,7 @@ function runRegressionEngine() {
     if (box) {
         if (Math.abs(rDirect) < 1e-6) {
             box.style.borderTopColor = "#e67e22";
-            box.innerHTML = `<strong>Zero Linear Correlation (r ≈ 0):</strong> Both regression slopes vanish (<em>b<sub>Y|X</sub></em> = 0 and <em>b<sub>X|Y</sub></em> = 0), making the direct line <em>ŷ = ${yBar.toFixed(2)}</em> (horizontal) and inverse line <em>x̂ = ${xBar.toFixed(2)}</em> (vertical) mutually perpendicular at centroid <strong>(${xBar.toFixed(2)}, ${yBar.toFixed(2)})</strong>. Note that <em>r = 0</em> indicates absence of linear trend only—nonlinear deterministic structure (such as <em>Y = X²</em>) may still exist.`;
+            box.innerHTML = `<strong>Zero Linear Correlation (r ≈ 0):</strong> Both regression slopes vanish (<em>b<sub>Y|X</sub></em> = 0 and <em>b<sub>X|Y</sub></em> = 0), making the direct line <em>ŷ = ${yBar.toFixed(2)}</em> (horizontal) and the inverse line <em>x̂ = ${xBar.toFixed(2)}</em> (vertical) mutually perpendicular at centroid <strong>(${xBar.toFixed(2)}, ${yBar.toFixed(2)})</strong>. Note that <em>r = 0</em> indicates absence of a linear trend only: nonlinear deterministic structure (such as <em>Y = X²</em>) may still exist.`;
         } else {
             box.style.borderTopColor = "#2ecc71";
             box.innerHTML = `<strong>Geometric Mean Identity Verified:</strong> The product of the two regression slopes is <em>b<sub>Y|X</sub> · b<sub>X|Y</sub> = (${b1.toFixed(4)})(${b2.toFixed(4)}) = ${slopeProduct.toFixed(6)} = r²</em>. Taking the signed geometric mean yields <strong>${geomMean.toFixed(6)}</strong>, matching Pearson's correlation coefficient <strong>r = ${rDirect.toFixed(6)}</strong> up to machine precision. Both lines intersect at the centroid <strong>(${xBar.toFixed(2)}, ${yBar.toFixed(2)})</strong>.`;
@@ -677,6 +708,11 @@ function renderDualRegressionChart(points, xBar, yBar, a1, b1, a2, b2) {
         { x: a2 + b2 * yEnd, y: yEnd }
     ];
 
+    // Follow the site's current theme (light/dark) for text and grid colors
+    const themeColor = getComputedStyle(document.body).color || "#666";
+    Chart.defaults.color = themeColor;
+    Chart.defaults.borderColor = "rgba(150,150,150,0.25)";
+
     const ctx = document.getElementById("dualRegChart").getContext("2d");
     if (dualRegChartInstance) dualRegChartInstance.destroy();
 
@@ -692,7 +728,7 @@ function renderDualRegressionChart(points, xBar, yBar, a1, b1, a2, b2) {
                     pointRadius: 4
                 },
                 {
-                    label: "Line 1: Y on X (ŷ = a + b_{Y|X} x)",
+                    label: "Line 1: Y on X (ŷ = a + b·x)",
                     data: line1Pts,
                     type: "line",
                     borderColor: "#3498db",
@@ -701,7 +737,7 @@ function renderDualRegressionChart(points, xBar, yBar, a1, b1, a2, b2) {
                     fill: false
                 },
                 {
-                    label: "Line 2: X on Y (x̂ = c + b_{X|Y} y)",
+                    label: "Line 2: X on Y (x̂ = a′ + b′·y)",
                     data: line2Pts,
                     type: "line",
                     borderColor: "#9b59b6",

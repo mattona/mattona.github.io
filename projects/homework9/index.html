@@ -1,0 +1,1184 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Poisson Processes, Cauchy–Schwarz &amp; Parabolic Regression | Matteo Sulmona </title> <meta name="author" content="Matteo Sulmona"> <meta name="description" content="Simulation and analytical proofs for homogeneous Poisson processes, Cauchy–Schwarz and Hölder inequalities, and quadratic OLS regression vs. R²."> <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://mattona.github.io/projects/homework9/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> Matteo Sulmona </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">about </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">Poisson Processes, Cauchy–Schwarz &amp; Parabolic Regression</h1> <p class="post-description">Simulation and analytical proofs for homogeneous Poisson processes, Cauchy–Schwarz and Hölder inequalities, and quadratic OLS regression vs. R².</p> </header> <article> <p>This assignment addresses three interconnected topics in stochastic modeling, functional inequalities, and least-squares estimation:</p> <ol> <li> <strong>Homogeneous Poisson Process (HPP):</strong> Simulating event trajectories at rate \(\lambda\), deriving and proving the theoretical distributions of interarrival times (\(\text{Exponential}(\lambda)\)) and arrival times (\(\text{Erlang}(n, \lambda)\)), and comparing empirical histograms against analytical densities.</li> <li> <table> <tbody> <tr> <td> <strong>Cauchy–Schwarz &amp; Hölder Inequalities:</strong> Proving $$</td> <td>\mathbf{x} \cdot \mathbf{y}</td> <td>\le |\mathbf{x}|_2 |\mathbf{y}|_2\(to establish the normalization\)r \in [-1, 1]\(of Pearson's correlation coefficient, together with its\)L^p\(–\)L^q$$ generalization via Young’s inequality.</td> </tr> </tbody> </table> </li> <li> <strong>Parabolic (Quadratic) OLS Regression &amp; \(R^2\):</strong> Solving the \(3 \times 3\) normal equations for \(\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2\), contrasting \(R^2_{\text{quad}}\) against the linear case, and determining the exact algebraic conditions under which \(R^2_{\text{quad}}\) coincides with \(r_{XY}^2\).</li> </ol> <hr> <h3 id="1-homogeneous-poisson-process-simulation--theoretical-proofs">1. Homogeneous Poisson Process: Simulation &amp; Theoretical Proofs</h3> <h4 id="axiomatic-definition--inverse-transform-simulation">Axiomatic Definition &amp; Inverse-Transform Simulation</h4> <p>A counting process \(\{N(t), \, t \ge 0\}\) is a <strong>homogeneous Poisson process (HPP)</strong> with rate (intensity) \(\lambda &gt; 0\) if:</p> <ol> <li>\(N(0) = 0\);</li> <li> <strong>Independent increments:</strong> For any \(0 \le t_0 &lt; t_1 &lt; \dots &lt; t_k\), the increments \(N(t_1)-N(t_0), \dots, N(t_k)-N(t_{k-1})\) are mutually independent;</li> <li> <strong>Stationary Poisson increments:</strong> For all \(s \ge 0\) and \(t &gt; 0\), the number of events in \((s, s+t]\) satisfies: \(P\left(N(s + t) - N(s) = k\right) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \qquad k = 0, 1, 2, \dots\) with expectation \(\mathbb{E}[N(t)] = \lambda t\) and variance \(\text{Var}(N(t)) = \lambda t\).</li> </ol> <p>Let \(S_0 = 0\) and let \(S_n = \inf\{t \ge 0 : N(t) \ge n\}\) denote the <strong>$n$-th arrival time</strong> (for \(n \ge 1\)), while \(T_n = S_n - S_{n-1}\) denotes the <strong>$n$-th interarrival time</strong>. To simulate exact trajectories on \([0, T_{\max}]\), we draw independent uniforms \(U_n \sim \text{Uniform}(0, 1)\) and generate exponential interarrivals via inverse CDF sampling:</p> \[T_n = -\frac{1}{\lambda}\ln(1 - U_n), \qquad S_n = \sum_{i=1}^n T_i, \qquad N(t) = \sum_{n=1}^{\infty} \mathbf{1}_{\{S_n \le t\}}\] <div class="my-4 p-4 rounded z-depth-1" style="background-color: rgba(128,128,128,0.03); border: 1px solid rgba(150,150,150,0.25);"> <div class="text-center mb-2"> <span class="badge badge-primary px-3 py-2 font-weight-bold" style="background-color: #3498db; font-size: 0.85rem;"> DUALITY BETWEEN INTERARRIVALS (Tᵢ), ARRIVAL TIMES (Sₙ) &amp; COUNTING PROCESS N(t) </span> <p class="small text-muted mt-2 mb-0">Fundamental Equivalence: {Sₙ ≤ t} ⇔ {N(t) ≥ n}</p> </div> <svg viewbox="0 0 760 215" class="w-100" style="max-height: 215px; display: block; overflow: visible;"> <line x1="65" y1="165" x2="710" y2="165" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"></line> <line x1="65" y1="165" x2="65" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"></line> <text x="705" y="185" fill="currentColor" font-size="12" font-weight="bold">Time t</text> <text x="38" y="26" fill="currentColor" font-size="12" font-weight="bold">N(t)</text> <text x="50" y="168" fill="currentColor" font-size="11" text-anchor="end">0</text> <text x="50" y="133" fill="currentColor" font-size="11" text-anchor="end">1</text> <text x="50" y="98" fill="currentColor" font-size="11" text-anchor="end">2</text> <text x="50" y="63" fill="currentColor" font-size="11" text-anchor="end">3</text> <line x1="65" y1="165" x2="195" y2="165" stroke="#3498db" stroke-width="3"></line> <circle cx="195" cy="165" r="4" fill="none" stroke="#3498db" stroke-width="2"></circle> <circle cx="195" cy="130" r="4.5" fill="#3498db"></circle> <line x1="195" y1="130" x2="360" y2="130" stroke="#3498db" stroke-width="3"></line> <circle cx="360" cy="130" r="4" fill="none" stroke="#3498db" stroke-width="2"></circle> <circle cx="360" cy="95" r="4.5" fill="#3498db"></circle> <line x1="360" y1="95" x2="565" y2="95" stroke="#3498db" stroke-width="3"></line> <circle cx="565" cy="95" r="4" fill="none" stroke="#3498db" stroke-width="2"></circle> <circle cx="565" cy="60" r="4.5" fill="#3498db"></circle> <line x1="565" y1="60" x2="690" y2="60" stroke="#3498db" stroke-width="3"></line> <line x1="195" y1="130" x2="195" y2="165" stroke="#9b59b6" stroke-width="1.5" stroke-dasharray="4,3"></line> <line x1="360" y1="95" x2="360" y2="165" stroke="#9b59b6" stroke-width="1.5" stroke-dasharray="4,3"></line> <line x1="565" y1="60" x2="565" y2="165" stroke="#9b59b6" stroke-width="1.5" stroke-dasharray="4,3"></line> <text x="195" y="183" fill="#9b59b6" font-size="11" font-weight="bold" text-anchor="middle">S₁</text> <text x="360" y="183" fill="#9b59b6" font-size="11" font-weight="bold" text-anchor="middle">S₂</text> <text x="565" y="183" fill="#9b59b6" font-size="11" font-weight="bold" text-anchor="middle">S₃</text> <line x1="68" y1="200" x2="192" y2="200" stroke="#2ecc71" stroke-width="2"></line> <text x="130" y="213" fill="#2ecc71" font-size="10" font-weight="bold" text-anchor="middle">T₁ ~ Exp(λ)</text> <line x1="198" y1="200" x2="357" y2="200" stroke="#2ecc71" stroke-width="2"></line> <text x="277" y="213" fill="#2ecc71" font-size="10" font-weight="bold" text-anchor="middle">T₂ ~ Exp(λ)</text> <line x1="363" y1="200" x2="562" y2="200" stroke="#2ecc71" stroke-width="2"></line> <text x="462" y="213" fill="#2ecc71" font-size="10" font-weight="bold" text-anchor="middle">T₃ ~ Exp(λ)</text> <line x1="485" y1="30" x2="485" y2="165" stroke="#e67e22" stroke-width="1.8" stroke-dasharray="5,3"></line> <text x="485" y="24" fill="#e67e22" font-size="11" font-weight="bold" text-anchor="middle">t (here S₂ ≤ t &lt; S₃ ⇔ N(t) = 2)</text> </svg> </div> <h4 id="theorem-1--proof-distribution-of-interarrival-times-t_n">Theorem 1 &amp; Proof: Distribution of Interarrival Times \(T_n\)</h4> <p><strong>Theorem 1:</strong> In a homogeneous Poisson process of rate \(\lambda &gt; 0\), the interarrival times \(T_1, T_2, \dots\) are <strong>independent and identically distributed</strong> exponential random variables with rate \(\lambda\):</p> \[T_n \stackrel{\text{i.i.d.}}{\sim} \text{Exponential}(\lambda), \qquad f_T(t) = \lambda e^{-\lambda t}\mathbf{1}_{\{t \ge 0\}}, \qquad \mathbb{E}[T_n] = \frac{1}{\lambda}, \quad \text{Var}(T_n) = \frac{1}{\lambda^2}\] <p><strong>Proof:</strong></p> <ol> <li> <strong>First Interarrival Time \(T_1\):</strong> For any \(t \ge 0\), the first arrival occurs strictly after time \(t\) if and only if zero events occur in \([0, t]\): \(P(T_1 &gt; t) = P(N(t) = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}\) Therefore, \(F_{T_1}(t) = 1 - P(T_1 &gt; t) = 1 - e^{-\lambda t}\) for \(t \ge 0\), and differentiating gives \(f_{T_1}(t) = \lambda e^{-\lambda t}\).</li> <li> <strong>Subsequent Interarrival Times \(T_n\) (\(n \ge 2\)) &amp; Independence:</strong> Condition on the previous arrival times \(S_1 = s_1, \dots, S_{n-1} = s_{n-1}\) (with \(0 &lt; s_1 &lt; \dots &lt; s_{n-1}\)). By definition, \(T_n &gt; t\) if and only if no events occur in the interval \((s_{n-1}, s_{n-1} + t]\): \(\begin{aligned} P\left(T_n &gt; t \;\middle|\; S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) &amp;= P\left(N(s_{n-1} + t) - N(s_{n-1}) = 0 \;\middle|\; S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) \\ &amp;= P\left(N(s_{n-1} + t) - N(s_{n-1}) = 0\right) \qquad \text{(by independent increments)} \\ &amp;= P\left(N(t) = 0\right) = e^{-\lambda t} \qquad \text{(by stationary increments)} \end{aligned}\) Because this conditional survival function depends neither on \((s_1, \dots, s_{n-1})\) nor on \(n\), \(T_n\) is independent of \((T_1, \dots, T_{n-1})\) and follows \(\text{Exponential}(\lambda)\). \(\blacksquare\)</li> </ol> <h4 id="theorem-2--proof-distribution-of-arrival-times-s_n">Theorem 2 &amp; Proof: Distribution of Arrival Times \(S_n\)</h4> <p><strong>Theorem 2:</strong> For every integer \(n \ge 1\), the \(n\)-th arrival time \(S_n = \sum_{i=1}^n T_i\) follows an <strong>Erlang (Gamma) distribution</strong> with shape parameter \(n\) and rate \(\lambda\):</p> \[S_n \sim \text{Erlang}(n, \lambda) \equiv \text{Gamma}(n, \lambda), \qquad f_{S_n}(t) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n - 1)!}\mathbf{1}_{\{t \ge 0\}}, \qquad \mathbb{E}[S_n] = \frac{n}{\lambda}, \quad \text{Var}(S_n) = \frac{n}{\lambda^2}\] <p><strong>Proof 1 (Via Counting-Process Duality):</strong> For any \(t \ge 0\), the \(n\)-th event arrives at or before time \(t\) if and only if at least \(n\) events have occurred by time \(t\):</p> \[F_{S_n}(t) = P(S_n \le t) = P(N(t) \ge n) = 1 - P(N(t) \le n - 1) = 1 - \sum_{k=0}^{n-1} \frac{(\lambda t)^k e^{-\lambda t}}{k!}\] <p>Differentiating \(F_{S_n}(t)\) with respect to \(t &gt; 0\) produces a telescoping sum in which all terms cancel except the last:</p> \[\begin{aligned} f_{S_n}(t) = \frac{d}{dt}F_{S_n}(t) &amp;= \lambda e^{-\lambda t} - \sum_{k=1}^{n-1} \left( \frac{\lambda^k k t^{k-1} e^{-\lambda t}}{k!} - \frac{\lambda^{k+1} t^k e^{-\lambda t}}{k!} \right) \\ &amp;= \lambda e^{-\lambda t} - \sum_{k=1}^{n-1} \left( \frac{\lambda^k t^{k-1} e^{-\lambda t}}{(k-1)!} - \frac{\lambda^{k+1} t^k e^{-\lambda t}}{k!} \right) \\ &amp;= \lambda e^{-\lambda t} - \left( \lambda e^{-\lambda t} - \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!} \right) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!} \qquad \blacksquare \end{aligned}\] <p><strong>Proof 2 (Via Moment Generating Functions):</strong> Since \(T_1, \dots, T_n \stackrel{\text{i.i.d.}}{\sim} \text{Exponential}(\lambda)\), each has MGF \(M_{T_i}(u) = \mathbb{E}[e^{u T_i}] = \frac{\lambda}{\lambda - u}\) for \(u &lt; \lambda\). By independence, the MGF of \(S_n = \sum_{i=1}^n T_i\) is:</p> \[M_{S_n}(u) = \prod_{i=1}^n M_{T_i}(u) = \left(\frac{\lambda}{\lambda - u}\right)^n, \qquad u &lt; \lambda\] <p>which is the unique MGF of a \(\text{Gamma}(n, \lambda)\) distribution. \(\blacksquare\)</p> <h4 id="empirical-vs-theoretical-distribution-comparison">Empirical vs. Theoretical Distribution Comparison</h4> <p>When simulating \(M\) independent realizations of a Poisson process at rate \(\lambda\):</p> <ul> <li> <strong>Interarrival Times:</strong> Pooling all interarrival durations \(\{T_{m,i}\}\) yields an empirical histogram that converges almost surely (by the Glivenko–Cantelli theorem) to the monotonically decreasing exponential density \(f_T(t) = \lambda e^{-\lambda t}\), with mode at \(t = 0\), empirical mean \(\bar{T} \approx 1/\lambda\), and empirical variance \(s_T^2 \approx 1/\lambda^2\).</li> <li> <strong>Arrival Times:</strong> Recording the \(n\)-th event timestamp \(\{S_{m,n}\}_{m=1}^M\) across trials yields a unimodal, right-skewed empirical histogram centered around \(\mathbb{E}[S_n] = n/\lambda\) with spread \(\text{SD}(S_n) = \sqrt{n}/\lambda\), matching \(f_{S_n}(t) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!}\) (and approaching a Gaussian curve \(\mathcal{N}(n/\lambda, n/\lambda^2)\) for large \(n\) by the Central Limit Theorem).</li> </ul> <hr> <h3 id="1b-proof-of-the-cauchyschwarz-inequality--hölders-generalization">1.B. Proof of the Cauchy–Schwarz Inequality &amp; Hölder’s Generalization</h3> <h4 id="theorem--proof-of-the-cauchyschwarz-inequality">Theorem &amp; Proof of the Cauchy–Schwarz Inequality</h4> <p><strong>Theorem (Cauchy–Schwarz Inequality):</strong> For any two vectors \(\mathbf{x} = (x_1, \dots, x_n)^\top\) and \(\mathbf{y} = (y_1, \dots, y_n)^\top\) in \(\mathbb{R}^n\) (or any real inner product space \((V, \langle \cdot, \cdot \rangle)\)),</p> \[|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2 \qquad \Longleftrightarrow \qquad \left|\sum_{i=1}^n x_i y_i\right| \le \sqrt{\sum_{i=1}^n x_i^2} \, \sqrt{\sum_{i=1}^n y_i^2}\] <p>with equality if and only if \(\mathbf{x}\) and \(\mathbf{y}\) are linearly dependent.</p> <p><strong>Proof (Non-Negative Quadratic Polynomial Method):</strong></p> <ul> <li> <strong>Case 1 (\(\mathbf{y} = \mathbf{0}\)):</strong> Both sides equal \(0\), so the inequality holds trivially with equality.</li> <li> <strong>Case 2 (\(\mathbf{y} \neq \mathbf{0}\)):</strong> Then \(\|\mathbf{y}\|_2^2 = \sum_{i=1}^n y_i^2 &gt; 0\). For every real scalar \(t \in \mathbb{R}\), the squared Euclidean norm of \(\mathbf{x} - t\mathbf{y}\) is non-negative: \(p(t) = \|\mathbf{x} - t\mathbf{y}\|_2^2 = \sum_{i=1}^n (x_i - t y_i)^2 = \left(\sum_{i=1}^n y_i^2\right) t^2 - 2\left(\sum_{i=1}^n x_i y_i\right) t + \left(\sum_{i=1}^n x_i^2\right) \ge 0\) Writing \(A = \|\mathbf{y}\|_2^2 &gt; 0\), \(B = -2(\mathbf{x} \cdot \mathbf{y})\), and \(C = \|\mathbf{x}\|_2^2\), the quadratic polynomial \(p(t) = A t^2 + B t + C\) satisfies \(p(t) \ge 0\) for all \(t \in \mathbb{R}\). Consequently, it cannot have two distinct real roots, so its discriminant must satisfy \(\Delta = B^2 - 4AC \le 0\): \(\Delta = 4(\mathbf{x} \cdot \mathbf{y})^2 - 4\|\mathbf{x}\|_2^2 \|\mathbf{y}\|_2^2 \le 0 \implies (\mathbf{x} \cdot \mathbf{y})^2 \le \|\mathbf{x}\|_2^2 \|\mathbf{y}\|_2^2\) Taking square roots on both sides gives \(|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2\). Equality holds iff \(\Delta = 0\), i.e., iff there exists \(t_0 = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{y}\|_2^2}\) such that \(\|\mathbf{x} - t_0 \mathbf{y}\|_2^2 = 0 \iff \mathbf{x} = t_0 \mathbf{y}\). \(\blacksquare\)</li> </ul> <p><strong>Role in Normalizing Pearson’s \(r\):</strong> Applying Cauchy–Schwarz to the mean-centered vectors \(\tilde{x}_i = x_i - \bar{x}\) and \(\tilde{y}_i = y_i - \bar{y}\) gives:</p> \[\left|\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})\right| \le \sqrt{\sum_{i=1}^n (x_i - \bar{x})^2} \, \sqrt{\sum_{i=1}^n (y_i - \bar{y})^2} \implies |r| = \frac{|S_{xy}|}{\sqrt{S_{xx} S_{yy}}} \le 1 \implies r \in [-1, 1]\] <h4 id="generalization-proof-of-hölders-inequality">Generalization: Proof of Hölder’s Inequality</h4> <p><strong>Theorem (Hölder’s Inequality):</strong> Let \(p, q \in (1, \infty)\) be <strong>conjugate Hölder exponents</strong> satisfying \(\frac{1}{p} + \frac{1}{q} = 1\). For any \(\mathbf{x}, \mathbf{y} \in \mathbb{R}^n\) (or \(f \in L^p(\Omega), g \in L^q(\Omega)\)),</p> \[\sum_{i=1}^n |x_i y_i| \le \left(\sum_{i=1}^n |x_i|^p\right)^{1/p} \left(\sum_{i=1}^n |y_i|^q\right)^{1/q} = \|\mathbf{x}\|_p \, \|\mathbf{y}\|_q\] <p><em>(Note: Setting \(p = q = 2\) gives \(\frac{1}{2} + \frac{1}{2} = 1\) and recovers the Cauchy–Schwarz inequality directly.)</em></p> <p><strong>Proof (Via Young’s Inequality):</strong></p> <ol> <li> <strong>Lemma (Young’s Inequality):</strong> For any \(a, b \ge 0\) and conjugate exponents \(\frac{1}{p} + \frac{1}{q} = 1\), \(ab \le \frac{a^p}{p} + \frac{b^q}{q}\). <em>Proof of Lemma:</em> If \(a = 0\) or \(b = 0\), the inequality is trivial. For \(a, b &gt; 0\), because \(x \mapsto \ln(x)\) is strictly concave on \((0, \infty)\), Jensen’s inequality with weights \(\theta = \frac{1}{p}\) and \(1 - \theta = \frac{1}{q}\) yields: \(\ln\left(\frac{a^p}{p} + \frac{b^q}{q}\right) \ge \frac{1}{p}\ln(a^p) + \frac{1}{q}\ln(b^q) = \ln(a) + \ln(b) = \ln(ab)\) Exponentiating both sides (since \(\exp\) is strictly increasing) gives \(ab \le \frac{a^p}{p} + \frac{b^q}{q}\).</li> <li> <strong>Proof of Hölder’s Inequality:</strong> If \(\|\mathbf{x}\|_p = 0\) or \(\|\mathbf{y}\|_q = 0\), both sides vanish. Otherwise, define normalized unit vectors \(u_i = \frac{|x_i|}{\|\mathbf{x}\|_p}\) and \(v_i = \frac{|y_i|}{\|\mathbf{y}\|_q}\) so that \(\sum_{i=1}^n u_i^p = 1\) and \(\sum_{i=1}^n v_i^q = 1\). Applying Young’s inequality term-by-term and summing over \(i = 1, \dots, n\): \(\frac{1}{\|\mathbf{x}\|_p \|\mathbf{y}\|_q} \sum_{i=1}^n |x_i y_i| = \sum_{i=1}^n u_i v_i \le \sum_{i=1}^n \left(\frac{u_i^p}{p} + \frac{v_i^q}{q}\right) = \frac{1}{p}\sum_{i=1}^n u_i^p + \frac{1}{q}\sum_{i=1}^n v_i^q = \frac{1}{p}(1) + \frac{1}{q}(1) = 1\) Multiplying through by \(\|\mathbf{x}\|_p \|\mathbf{y}\|_q\) completes the proof. \(\blacksquare\)</li> </ol> <hr> <h3 id="2-parabolic-regression--coefficient-of-determination-r2">2. Parabolic Regression &amp; Coefficient of Determination (\(R^2\))</h3> <h4 id="ols-formulation-for-quadratic-regression">OLS Formulation for Quadratic Regression</h4> <p>Instead of fitting a straight line \(\hat{y}_i = a + b x_i\), suppose we model the conditional expectation of \(Y\) given \(X\) as a <strong>second-degree polynomial (parabola)</strong>:</p> \[\hat{y}_i = \beta_0 + \beta_1 x_i + \beta_2 x_i^2, \qquad i = 1, \dots, n\] <p>In matrix notation, let \(\mathbf{y} = (y_1, \dots, y_n)^\top \in \mathbb{R}^n\), \(\boldsymbol{\beta} = (\beta_0, \beta_1, \beta_2)^\top \in \mathbb{R}^3\), and let \(\mathbf{X} \in \mathbb{R}^{n \times 3}\) be the Vandermonde design matrix whose \(i\)-th row is \(\mathbf{x}_i^\top = (1, \; x_i, \; x_i^2)\). Minimizing the <strong>Residual Sum of Squares</strong>:</p> \[\min_{\beta_0, \beta_1, \beta_2 \in \mathbb{R}} \; RSS(\boldsymbol{\beta}) = \sum_{i=1}^n \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right)^2 = \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|_2^2\] <p>sets the gradient \(\nabla_{\boldsymbol{\beta}} RSS(\boldsymbol{\beta}) = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{0}\), yielding the <strong>$3 \times 3$ system of normal equations</strong> \((\mathbf{X}^\top \mathbf{X})\hat{\boldsymbol{\beta}} = \mathbf{X}^\top \mathbf{y}\):</p> \[\begin{pmatrix} n &amp; \sum_{i=1}^n x_i &amp; \sum_{i=1}^n x_i^2 \\ \sum_{i=1}^n x_i &amp; \sum_{i=1}^n x_i^2 &amp; \sum_{i=1}^n x_i^3 \\ \sum_{i=1}^n x_i^2 &amp; \sum_{i=1}^n x_i^3 &amp; \sum_{i=1}^n x_i^4 \end{pmatrix} \begin{pmatrix} \hat{\beta}_0 \\ \hat{\beta}_1 \\ \hat{\beta}_2 \end{pmatrix} = \begin{pmatrix} \sum_{i=1}^n y_i \\ \sum_{i=1}^n x_i y_i \\ \sum_{i=1}^n x_i^2 y_i \end{pmatrix}\] <p>Whenever \(X\) takes at least three distinct values, \(\mathbf{X}\) has full column rank \(3\), \(\mathbf{X}^\top \mathbf{X}\) is strictly positive definite, and \(\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1}\mathbf{X}^\top \mathbf{y}\) is the unique global minimizer.</p> <h4 id="coefficient-of-determination-r2-parabolic-vs-linear-case">Coefficient of Determination \(R^2\): Parabolic vs. Linear Case</h4> <p>Because the parabolic model includes the intercept column \(\mathbf{1}\), the OLS residual vector \(\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}_{\text{quad}}\) is orthogonal to \(\text{col}(\mathbf{X}) = \text{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^2\}\). In particular, \(\sum_{i=1}^n e_i = 0 \implies \bar{\hat{y}} = \bar{y}\), so the ANOVA variance decomposition holds identically:</p> \[\underbrace{\sum_{i=1}^n (y_i - \bar{y})^2}_{TSS} = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{ESS_{\text{quad}}} + \underbrace{\sum_{i=1}^n (y_i - \hat{y}_i)^2}_{RSS_{\text{quad}}}, \qquad R^2_{\text{quad}} = \frac{ESS_{\text{quad}}}{TSS} = 1 - \frac{RSS_{\text{quad}}}{TSS} \in [0, 1]\] <table> <thead> <tr> <th style="text-align: left">Property</th> <th style="text-align: left">Linear OLS Regression (\(\hat{y} = a + b x\))</th> <th style="text-align: left">Parabolic OLS Regression (\(\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2\))</th> <th> </th> <th> </th> </tr> </thead> <tbody> <tr> <td style="text-align: left"><strong>Projection Subspace</strong></td> <td style="text-align: left">\(\mathcal{V}_1 = \text{span}\{\mathbf{1}, \mathbf{x}\}\) (dimension 2)</td> <td style="text-align: left">\(\mathcal{V}_2 = \text{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^2\}\) (dimension 3, \(\mathcal{V}_1 \subset \mathcal{V}_2\))</td> <td> </td> <td> </td> </tr> <tr> <td style="text-align: left"><strong>Relation to Pearson \(r_{XY}\)</strong></td> <td style="text-align: left">Always satisfies \(R^2_{\text{lin}} = r_{XY}^2\)</td> <td style="text-align: left">In general, \(R^2_{\text{quad}} \ge r_{XY}^2\); equality holds <strong>only</strong> when \(\hat{\beta}_2 = 0\) or \(\text{rank}(\mathbf{X}) \le 2\)</td> <td> </td> <td> </td> </tr> <tr> <td style="text-align: left"><strong>Relation to Fitted Correlation</strong></td> <td style="text-align: left">\(R^2_{\text{lin}} = r_{Y, \hat{Y}_{\text{lin}}}^2\)</td> <td style="text-align: left">Always satisfies \(R^2_{\text{quad}} = r_{Y, \hat{Y}_{\text{quad}}}^2\) (squared multiple correlation)</td> <td> </td> <td> </td> </tr> <tr> <td style="text-align: left"><strong>Behavior on Symmetric Curvature</strong></td> <td style="text-align: left">Fails on U-shaped trends (e.g., \(y = x^2\) on \([-3,3]\) gives \(r_{XY} = 0 \implies R^2_{\text{lin}} = 0\))</td> <td style="text-align: left">Captures symmetric and asymmetric curvature (\(y = x^2\) gives \(R^2_{\text{quad}} = 1\))</td> <td> </td> <td> </td> </tr> <tr> <td style="text-align: left"><strong>Model Complexity Penalty</strong></td> <td style="text-align: left">Uses \(p = 2\) parameters (\(n - 2\) residual d.f.)</td> <td style="text-align: left">Uses \(p = 3\) parameters (\(n - 3\) residual d.f.); requires <strong>Adjusted \(R^2_{\text{adj}}\)</strong> to prevent overfitting</td> <td> </td> <td> </td> </tr> <tr> <td style="text-align: left"><strong>Invertibility &amp; Dual Slopes</strong></td> <td style="text-align: left">Invertible (for \(b \neq 0\)); $$r_{XY}^2 = b_{Y</td> <td style="text-align: left">X} \cdot b_{X</td> <td>Y}$$</td> <td>Non-invertible (two-to-one around vertex \(x^* = -\frac{\beta_1}{2\beta_2}\)); no slope geometric-mean identity</td> </tr> </tbody> </table> <h4 id="when-does-r2_textquad-coincide-with-the-square-of-pearsons-correlation-r_xy2">When Does \(R^2_{\text{quad}}\) Coincide with the Square of Pearson’s Correlation \(r_{XY}^2\)?</h4> <p>Decomposing the explained sum of squares orthogonally along \(\mathcal{V}_2 = \mathcal{V}_1 \oplus \mathcal{V}_1^{\perp}\) gives:</p> \[R^2_{\text{quad}} = R^2_{\text{lin}} + \frac{RSS_{\text{lin}} - RSS_{\text{quad}}}{TSS} = r_{XY}^2 + \frac{\hat{\beta}_2^2 \, \|\tilde{\mathbf{x}}^{(2)}\|_2^2}{TSS}\] <p>where \(\tilde{\mathbf{x}}^{(2)}\) is the residual vector obtained by regressing \(\mathbf{x}^2\) onto \(\{\mathbf{1}, \mathbf{x}\}\). Therefore:</p> <ol> <li> <strong>General Inequality:</strong> Because \(\hat{\beta}_2^2 \|\tilde{\mathbf{x}}^{(2)}\|_2^2 \ge 0\), we always have \(R^2_{\text{quad}} \ge r_{XY}^2\). Adding a quadratic term can never decrease \(R^2\).</li> <li> <strong>Exact Coincidence Conditions (\(R^2_{\text{quad}} = r_{XY}^2\)):</strong> Equality holds <strong>if and only if</strong> \(\hat{\beta}_2^2 \|\tilde{\mathbf{x}}^{(2)}\|_2^2 = 0\), which happens in exactly two scenarios: <ul> <li> <strong>Condition 1 (Zero Estimated Quadratic Curvature, \(\hat{\beta}_2 = 0\)):</strong> The pure quadratic component \(\tilde{\mathbf{x}}^{(2)}\) is orthogonal to \(\mathbf{y}\) (i.e., \(\langle \tilde{\mathbf{x}}^{(2)}, \mathbf{y} \rangle = 0\)). In particular, this occurs when all observations lie on an exact straight line \(y_i = a + b x_i\), or whenever the linear residuals \(e_{i,\text{lin}} = y_i - a - b x_i\) have zero sample covariance with \(x_i^2\).</li> <li> <strong>Condition 2 (Collinear Design, \(\|\tilde{\mathbf{x}}^{(2)}\|_2 = 0\)):</strong> The vector \(\mathbf{x}^2\) lies inside \(\text{span}\{\mathbf{1}, \mathbf{x}\}\), which holds if and only if \(X\) takes at most <strong>two distinct values</strong> (in which case a straight line already passes through both conditional sample means).</li> </ul> </li> <li> <strong>Distinction Between \(r_{XY}^2\) and \(r_{Y, \hat{Y}_{\text{quad}}}^2\):</strong> While \(R^2_{\text{quad}}\) generally differs from \(r_{XY}^2\) (the squared Pearson correlation between \(Y\) and raw \(X\)), \(R^2_{\text{quad}}\) <strong>always coincides</strong> with \(r_{Y, \hat{Y}_{\text{quad}}}^2\), the squared Pearson correlation between observed responses \(Y\) and the parabolic predictions \(\hat{Y}_{\text{quad}} = \hat{\beta}_0 + \hat{\beta}_1 X + \hat{\beta}_2 X^2\).</li> </ol> <hr> <h3 id="3-interactive-poisson-process--parabolic-regression-lab">3. Interactive Poisson Process &amp; Parabolic Regression Lab</h3> <div class="card py-4 my-4 z-depth-1" style="background-color: transparent; border: 1px solid rgba(150,150,150,0.3);"> <h5 class="text-center mb-4 font-weight-bold">Interactive Stochastic Process &amp; Quadratic OLS Suite</h5> <div class="px-4 mb-5"> <h5 class="font-weight-bold text-center mb-3" style="color: #3498db;">1. Homogeneous Poisson Process Simulator (Arrival &amp; Interarrival Distributions)</h5> <div class="row justify-content-center mb-3"> <div class="col-md-3 mb-2 mb-md-0 text-center"> <label class="font-weight-bold d-block text-center">Arrival Rate (λ): <span id="poisLambdaVal" style="color: #3498db;">2.0</span></label> <input type="range" id="poisLambdaRange" class="custom-range" min="0.5" max="6.0" step="0.5" value="2.0" oninput="document.getElementById('poisLambdaVal').innerText = parseFloat(this.value).toFixed(1); runPoissonLab();"> </div> <div class="col-md-3 mb-2 mb-md-0 text-center"> <label class="font-weight-bold d-block text-center">Time Horizon (T): <span id="poisTVal" style="color: #2ecc71;">10</span></label> <input type="range" id="poisTRange" class="custom-range" min="4" max="25" step="1" value="10" oninput="document.getElementById('poisTVal').innerText = this.value; runPoissonLab();"> </div> <div class="col-md-3 mb-2 mb-md-0 text-center"> <label class="font-weight-bold d-block text-center">Target Arrival Index (n): <span id="poisNIdxVal" style="color: #9b59b6;">5</span></label> <input type="range" id="poisNIdxRange" class="custom-range" min="1" max="15" step="1" value="5" oninput="document.getElementById('poisNIdxVal').innerText = this.value; runPoissonLab();"> </div> <div class="col-md-3 text-center"> <label class="font-weight-bold d-block text-center">Simulated Paths (M): <span id="poisMVal" style="color: #e67e22;">600</span></label> <input type="range" id="poisMRange" class="custom-range" min="100" max="1500" step="100" value="600" oninput="document.getElementById('poisMVal').innerText = this.value; runPoissonLab();"> </div> </div> <div class="d-flex justify-content-center mb-3"> <button type="button" class="btn btn-sm btn-outline-primary px-4" onclick="runPoissonLab()">Simulate New Poisson Trajectories</button> </div> <div class="table-responsive my-3"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">Random Variable</th> <th class="text-center">Theoretical Law</th> <th class="text-center">Empirical Mean</th> <th class="text-center">Theoretical Mean</th> <th class="text-center">Empirical Variance</th> <th class="text-center">Theoretical Variance</th> </tr> </thead> <tbody> <tr> <td class="font-weight-bold text-center" style="color: #2ecc71;">Interarrival Time Tᵢ</td> <td id="poisTheoLawT" class="text-center">Exponential(λ)</td> <td id="poisEmpMeanT" class="font-weight-bold text-center">-</td> <td id="poisTheoMeanT" class="text-center">-</td> <td id="poisEmpVarT" class="font-weight-bold text-center">-</td> <td id="poisTheoVarT" class="text-center">-</td> </tr> <tr> <td class="font-weight-bold text-center" style="color: #9b59b6;">n-th Arrival Time Sₙ</td> <td id="poisTheoLawS" class="text-center">Erlang(n, λ)</td> <td id="poisEmpMeanS" class="font-weight-bold text-center">-</td> <td id="poisTheoMeanS" class="text-center">-</td> <td id="poisEmpVarS" class="font-weight-bold text-center">-</td> <td id="poisTheoVarS" class="text-center">-</td> </tr> <tr> <td class="font-weight-bold text-center" style="color: #3498db;">Terminal Count N(T)</td> <td id="poisTheoLawN" class="text-center">Poisson(λT)</td> <td id="poisEmpMeanN" class="font-weight-bold text-center">-</td> <td id="poisTheoMeanN" class="text-center">-</td> <td id="poisEmpVarN" class="font-weight-bold text-center">-</td> <td id="poisTheoVarN" class="text-center">-</td> </tr> </tbody> </table> </div> <div class="row justify-content-center mt-4"> <div class="col-lg-10 mb-4"> <h6 class="font-weight-bold text-center mb-3">Simulated Poisson Step Paths N(t) vs. Theoretical Expectation λt ± 1.96√(λt)</h6> <div style="position: relative; width: 100%; height: 250px;"> <canvas id="poisPathsChart"></canvas> </div> </div> </div> <div class="row"> <div class="col-md-6 mb-4"> <h6 class="font-weight-bold text-center mb-3">Interarrival Times Tᵢ: Empirical Density vs. Exponential(λ) PDF</h6> <div style="position: relative; width: 100%; height: 260px;"> <canvas id="poisInterChart"></canvas> </div> </div> <div class="col-md-6 mb-4"> <h6 class="font-weight-bold text-center mb-3">n-th Arrival Time Sₙ: Empirical Density vs. Erlang(n, λ) PDF</h6> <div style="position: relative; width: 100%; height: 260px;"> <canvas id="poisArrivalChart"></canvas> </div> </div> </div> </div> <hr class="w-75 mx-auto mb-5" style="border-color: rgba(150,150,150,0.25);"> <div class="px-4 mb-2"> <h5 class="font-weight-bold text-center mb-3" style="color: #9b59b6;">2. Parabolic OLS Regression vs. Linear OLS &amp; R² Analysis</h5> <div class="d-flex flex-column flex-md-row align-items-center justify-content-center mb-3"> <label for="quadDatasetMode" class="font-weight-bold mb-2 mb-md-0 mr-md-3" style="white-space: nowrap;"> Bivariate Dataset (X, Y): </label> <select id="quadDatasetMode" class="form-control" style="max-width: 530px; background-color: rgba(128,128,128,0.05); color: inherit;" onchange="onQuadModeChange()"> <option value="parabola_noisy">Scenario 1: Asymmetric Quadratic Trend with Noise (β₂ &gt; 0)</option> <option value="sym_parabola">Scenario 2: Pure Symmetric Parabola Y = X² (r_XY = 0, R²_quad = 1)</option> <option value="pure_linear">Scenario 3: Pure Linear Trend (β̂₂ ≈ 0 ⇒ R²_quad ≈ r_XY²)</option> <option value="diminishing">Scenario 4: Concave Diminishing Returns (β₂ &lt; 0)</option> <option value="custom">Custom Dataset: Enter Any (x, y) Coordinate Pairs</option> </select> </div> <div class="row justify-content-center mb-3" id="quadSlidersRow"> <div class="col-md-5 mb-2 mb-md-0 text-center"> <label class="font-weight-bold d-block text-center">Sample Size (n): <span id="quadNVal" style="color: #3498db;">45</span></label> <input type="range" id="quadNRange" class="custom-range" min="10" max="150" step="5" value="45" oninput="document.getElementById('quadNVal').innerText = this.value; runQuadraticLab();"> </div> <div class="col-md-5 text-center"> <label class="font-weight-bold d-block text-center">Noise Dispersion (σₑ): <span id="quadNoiseVal" style="color: #9b59b6;">1.20</span></label> <input type="range" id="quadNoiseRange" class="custom-range" min="0.00" max="4.00" step="0.10" value="1.20" oninput="document.getElementById('quadNoiseVal').innerText = parseFloat(this.value).toFixed(2); runQuadraticLab();"> </div> </div> <div id="quadCustomBox" class="mb-3 mx-auto text-center" style="display: none; max-width: 650px;"> <label class="font-weight-bold d-block text-center">Enter Bivariate Pairs <code>x, y</code> (one observation per line):</label> <textarea id="quadCustomInput" rows="5" class="form-control font-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runQuadraticLab()">-3.0, 9.2
+-2.0, 4.1
+-1.0, 0.9
+0.0, 0.2
+1.0, 1.1
+2.0, 3.8
+3.0, 9.1</textarea> <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (minimum 3 distinct x-values).</small> </div> <div class="d-flex justify-content-center mb-3" id="quadResampleBtnRow"> <button type="button" class="btn btn-sm btn-outline-primary px-4" onclick="runQuadraticLab()">Resample Dataset (X, Y)</button> </div> <div class="table-responsive my-3"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">OLS Model</th> <th class="text-center">Fitted Equation</th> <th class="text-center">Residual Sum (RSS)</th> <th class="text-center">Coefficient of Det. (R²)</th> <th class="text-center">Adjusted R²</th> </tr> </thead> <tbody> <tr> <td class="font-weight-bold text-center" style="color: #3498db;">Linear OLS (d = 1)</td> <td id="quadLinEq" class="font-monospace text-center">-</td> <td id="quadLinRss" class="text-center">-</td> <td id="quadLinR2" class="font-weight-bold text-center" style="color: #3498db;">-</td> <td id="quadLinAdjR2" class="text-center">-</td> </tr> <tr> <td class="font-weight-bold text-center" style="color: #9b59b6;">Parabolic OLS (d = 2)</td> <td id="quadPolyEq" class="font-monospace text-center">-</td> <td id="quadPolyRss" class="text-center">-</td> <td id="quadPolyR2" class="font-weight-bold text-center" style="color: #9b59b6;">-</td> <td id="quadPolyAdjR2" class="text-center">-</td> </tr> </tbody> </table> </div> <div class="table-responsive my-3"> <table class="table table-sm table-bordered text-center mb-0" style="color: inherit; border-color: rgba(150,150,150,0.3);"> <thead style="background-color: rgba(128,128,128,0.1);"> <tr> <th class="text-center">Pearson r(X, Y)</th> <th class="text-center">Squared Pearson r²(X, Y)</th> <th class="text-center">Parabolic R²_quad</th> <th class="text-center">Fitted Corr. r²(Y, Ŷ_quad)</th> <th class="text-center">Quadratic Gain (R²_quad − r²_XY)</th> </tr> </thead> <tbody> <tr> <td id="quadPearsonR" class="text-center">-</td> <td id="quadPearsonR2" class="font-weight-bold text-center" style="color: #3498db;">-</td> <td id="quadR2Check" class="font-weight-bold text-center" style="color: #9b59b6;">-</td> <td id="quadFittedCorr2" class="font-weight-bold text-center" style="color: #2ecc71;">-</td> <td id="quadGainR2" class="font-weight-bold text-center" style="color: #e67e22;">-</td> </tr> </tbody> </table> </div> <div class="row justify-content-center mt-4"> <div class="col-lg-10"> <h6 class="font-weight-bold text-center mb-3">Scatter Plot: Linear OLS Line vs. Parabolic OLS Curve</h6> <div style="position: relative; width: 100%; height: 310px;"> <canvas id="quadRegChart"></canvas> </div> </div> </div> <div class="mt-3"> <div id="quadInsightBox" class="p-3 rounded text-center" style="background-color: rgba(128,128,128,0.07); border-top: 3px solid #9b59b6;"> Initializing parabolic regression &amp; R² analyzer... </div> </div> </div> </div> <script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script> <script>
+let poisPathsChartInstance = null;
+let poisInterChartInstance = null;
+let poisArrivalChartInstance = null;
+let quadRegChartInstance = null;
+
+// --- PART 1: HOMOGENEOUS POISSON PROCESS SIMULATOR ---
+
+function factorial(k) {
+    let res = 1.0;
+    for (let i = 2; i <= k; i++) res *= i;
+    return res;
+}
+
+function erlangPdf(t, n, lambda) {
+    if (t <= 0) return n === 1 ? lambda : 0.0;
+    return (Math.pow(lambda, n) * Math.pow(t, n - 1) * Math.exp(-lambda * t)) / factorial(n - 1);
+}
+
+function runPoissonLab() {
+    const lambdaEl = document.getElementById("poisLambdaRange");
+    if (!lambdaEl) return;
+
+    const lambda = parseFloat(lambdaEl.value);
+    const T = parseFloat(document.getElementById("poisTRange").value);
+    const nIdx = parseInt(document.getElementById("poisNIdxRange").value, 10);
+    const M = parseInt(document.getElementById("poisMRange").value, 10);
+
+    const allInterarrivals = [];
+    const nthArrivals = new Array(M);
+    const terminalCounts = new Array(M);
+    const samplePaths = [];
+    const numPathsToPlot = 7;
+
+    for (let m = 0; m < M; m++) {
+        let tCurr = 0.0;
+        let countT = 0;
+        let arrivalCount = 0;
+        const pathEvents = [0.0];
+
+        // Generate until both tCurr > T and arrivalCount >= nIdx
+        while (tCurr <= T || arrivalCount < nIdx) {
+            let u = Math.random();
+            while (u === 0 || u === 1) u = Math.random();
+            let dt = -Math.log(1.0 - u) / lambda;
+            tCurr += dt;
+            arrivalCount++;
+
+            if (tCurr <= T) {
+                countT++;
+                allInterarrivals.push(dt);
+                if (m < numPathsToPlot) pathEvents.push(tCurr);
+            }
+            if (arrivalCount === nIdx) {
+                nthArrivals[m] = tCurr;
+            }
+        }
+        terminalCounts[m] = countT;
+        if (m < numPathsToPlot) samplePaths.push(pathEvents);
+    }
+
+    // Compute empirical means & variances
+    function meanAndVar(arr) {
+        if (arr.length === 0) return { mean: 0, variance: 0 };
+        const mu = arr.reduce((a, b) => a + b, 0) / arr.length;
+        const v = arr.reduce((a, b) => a + Math.pow(b - mu, 2), 0) / Math.max(1, arr.length - 1);
+        return { mean: mu, variance: v };
+    }
+
+    const statsT = meanAndVar(allInterarrivals);
+    const statsS = meanAndVar(nthArrivals);
+    const statsN = meanAndVar(terminalCounts);
+
+    document.getElementById("poisTheoLawT").innerText = `Exponential(λ = ${lambda.toFixed(1)})`;
+    document.getElementById("poisEmpMeanT").innerText = statsT.mean.toFixed(4);
+    document.getElementById("poisTheoMeanT").innerText = (1.0 / lambda).toFixed(4);
+    document.getElementById("poisEmpVarT").innerText = statsT.variance.toFixed(4);
+    document.getElementById("poisTheoVarT").innerText = (1.0 / (lambda * lambda)).toFixed(4);
+
+    document.getElementById("poisTheoLawS").innerText = `Erlang(n = ${nIdx}, λ = ${lambda.toFixed(1)})`;
+    document.getElementById("poisEmpMeanS").innerText = statsS.mean.toFixed(4);
+    document.getElementById("poisTheoMeanS").innerText = (nIdx / lambda).toFixed(4);
+    document.getElementById("poisEmpVarS").innerText = statsS.variance.toFixed(4);
+    document.getElementById("poisTheoVarS").innerText = (nIdx / (lambda * lambda)).toFixed(4);
+
+    document.getElementById("poisTheoLawN").innerText = `Poisson(λT = ${(lambda * T).toFixed(1)})`;
+    document.getElementById("poisEmpMeanN").innerText = statsN.mean.toFixed(3);
+    document.getElementById("poisTheoMeanN").innerText = (lambda * T).toFixed(3);
+    document.getElementById("poisEmpVarN").innerText = statsN.variance.toFixed(3);
+    document.getElementById("poisTheoVarN").innerText = (lambda * T).toFixed(3);
+
+    renderPoissonCharts(lambda, T, nIdx, samplePaths, allInterarrivals, nthArrivals);
+}
+
+function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArrivals) {
+    if (typeof Chart === "undefined") return;
+
+    // 1. Sample Step Paths N(t)
+    const gridSteps = 80;
+    const tGrid = [];
+    const meanLine = [];
+    const upperBand = [];
+    const lowerBand = [];
+
+    for (let g = 0; g <= gridSteps; g++) {
+        let t = (T * g) / gridSteps;
+        tGrid.push(t);
+        let mu = lambda * t;
+        let sd = Math.sqrt(mu);
+        meanLine.push({ x: t, y: mu });
+        upperBand.push({ x: t, y: mu + 1.96 * sd });
+        lowerBand.push({ x: t, y: Math.max(0, mu - 1.96 * sd) });
+    }
+
+    const colors = ["#3498db", "#9b59b6", "#2ecc71", "#e67e22", "#1abc9c", "#f1c40f", "#e84393"];
+    const pathDatasets = samplePaths.map((evList, idx) => {
+        const pts = [];
+        for (let k = 1; k < evList.length; k++) {
+            pts.push({ x: evList[k - 1], y: k - 1 });
+            pts.push({ x: evList[k], y: k - 1 });
+            pts.push({ x: evList[k], y: k });
+        }
+        const lastT = evList[evList.length - 1];
+        const lastCount = evList.length - 1;
+        pts.push({ x: lastT, y: lastCount });
+        pts.push({ x: T, y: lastCount });
+
+        return {
+            label: `Path ${idx + 1}`,
+            data: pts,
+            borderColor: colors[idx % colors.length],
+            borderWidth: 1.6,
+            pointRadius: 0,
+            fill: false,
+            showLine: true
+        };
+    });
+
+    pathDatasets.push(
+        {
+            label: "Theoretical Mean E[N(t)] = λt",
+            data: meanLine,
+            borderColor: "#e74c3c",
+            borderWidth: 2.3,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+            showLine: true
+        },
+        {
+            label: "+1.96√(λt)",
+            data: upperBand,
+            borderColor: "rgba(150,150,150,0.55)",
+            borderWidth: 1.2,
+            borderDash: [3, 3],
+            pointRadius: 0,
+            fill: false,
+            showLine: true
+        },
+        {
+            label: "-1.96√(λt)",
+            data: lowerBand,
+            borderColor: "rgba(150,150,150,0.55)",
+            borderWidth: 1.2,
+            borderDash: [3, 3],
+            pointRadius: 0,
+            fill: false,
+            showLine: true
+        }
+    );
+
+    const ctxPaths = document.getElementById("poisPathsChart").getContext("2d");
+    if (poisPathsChartInstance) poisPathsChartInstance.destroy();
+    poisPathsChartInstance = new Chart(ctxPaths, {
+        type: "scatter",
+        data: { datasets: pathDatasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { type: "linear", title: { display: true, text: "Time (t)" }, min: 0, max: T },
+                y: { title: { display: true, text: "Cumulative Events N(t)" }, beginAtZero: true }
+            }
+        }
+    });
+
+    // 2. Interarrival Histogram vs Exponential(lambda) PDF
+    const maxT = 5.0 / lambda;
+    const binsT = 24;
+    const wT = maxT / binsT;
+    const histT = new Array(binsT).fill(0);
+    let validT = 0;
+    for (let dt of interarrivals) {
+        validT++;
+        let b = Math.floor(dt / wT);
+        if (b >= 0 && b < binsT) histT[b]++;
+    }
+
+    const labelsT = [];
+    const empDensT = [];
+    const theoDensT = [];
+    for (let b = 0; b < binsT; b++) {
+        let mid = (b + 0.5) * wT;
+        labelsT.push(mid.toFixed(2));
+        empDensT.push(validT > 0 ? histT[b] / (validT * wT) : 0);
+        theoDensT.push(lambda * Math.exp(-lambda * mid));
+    }
+
+    const ctxInter = document.getElementById("poisInterChart").getContext("2d");
+    if (poisInterChartInstance) poisInterChartInstance.destroy();
+    poisInterChartInstance = new Chart(ctxInter, {
+        data: {
+            labels: labelsT,
+            datasets: [
+                {
+                    type: "line",
+                    label: `Theoretical Exp(λ=${lambda.toFixed(1)}) PDF`,
+                    data: theoDensT,
+                    borderColor: "#e74c3c",
+                    borderWidth: 2.3,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0.25
+                },
+                {
+                    type: "bar",
+                    label: "Empirical Interarrival Density",
+                    data: empDensT,
+                    backgroundColor: "rgba(46, 204, 113, 0.45)",
+                    borderColor: "#2ecc71",
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { title: { display: true, text: "Interarrival Duration (t)" } },
+                y: { title: { display: true, text: "Probability Density f_T(t)" }, beginAtZero: true }
+            }
+        }
+    });
+
+    // 3. n-th Arrival Histogram vs Erlang(n, lambda) PDF
+    const meanS = nIdx / lambda;
+    const sdS = Math.sqrt(nIdx) / lambda;
+    const maxS = Math.max(meanS + 4.0 * sdS, 2.0 / lambda);
+    const binsS = 26;
+    const wS = maxS / binsS;
+    const histS = new Array(binsS).fill(0);
+    for (let sVal of nthArrivals) {
+        let b = Math.floor(sVal / wS);
+        if (b >= 0 && b < binsS) histS[b]++;
+    }
+
+    const labelsS = [];
+    const empDensS = [];
+    const theoDensS = [];
+    for (let b = 0; b < binsS; b++) {
+        let mid = (b + 0.5) * wS;
+        labelsS.push(mid.toFixed(2));
+        empDensS.push(nthArrivals.length > 0 ? histS[b] / (nthArrivals.length * wS) : 0);
+        theoDensS.push(erlangPdf(mid, nIdx, lambda));
+    }
+
+    const ctxArr = document.getElementById("poisArrivalChart").getContext("2d");
+    if (poisArrivalChartInstance) poisArrivalChartInstance.destroy();
+    poisArrivalChartInstance = new Chart(ctxArr, {
+        data: {
+            labels: labelsS,
+            datasets: [
+                {
+                    type: "line",
+                    label: `Theoretical Erlang(n=${nIdx}, λ=${lambda.toFixed(1)}) PDF`,
+                    data: theoDensS,
+                    borderColor: "#e74c3c",
+                    borderWidth: 2.3,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0.25
+                },
+                {
+                    type: "bar",
+                    label: `Empirical S_${nIdx} Density`,
+                    data: empDensS,
+                    backgroundColor: "rgba(155, 89, 182, 0.45)",
+                    borderColor: "#9b59b6",
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { title: { display: true, text: `Arrival Time S_${nIdx} (t)` } },
+                y: { title: { display: true, text: "Probability Density f_{S_n}(t)" }, beginAtZero: true }
+            }
+        }
+    });
+}
+
+// --- PART 2: PARABOLIC OLS REGRESSION & R^2 ANALYZER ---
+
+function randNormalQuad() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function generateQuadraticDataset(mode, n, noiseSd) {
+    const points = [];
+    if (mode === "parabola_noisy") {
+        for (let i = 0; i < n; i++) {
+            let x = -2.0 + (6.0 * i) / Math.max(1, n - 1);
+            let y = 1.5 - 1.2 * x + 0.85 * x * x + noiseSd * randNormalQuad();
+            points.push({ x, y });
+        }
+    } else if (mode === "sym_parabola") {
+        for (let i = 0; i < n; i++) {
+            let x = -3.0 + (6.0 * i) / Math.max(1, n - 1);
+            let y = x * x;
+            points.push({ x, y });
+        }
+    } else if (mode === "pure_linear") {
+        for (let i = 0; i < n; i++) {
+            let x = 0.0 + (10.0 * i) / Math.max(1, n - 1);
+            let y = 2.0 + 1.5 * x + noiseSd * randNormalQuad();
+            points.push({ x, y });
+        }
+    } else if (mode === "diminishing") {
+        for (let i = 0; i < n; i++) {
+            let x = 0.0 + (8.0 * i) / Math.max(1, n - 1);
+            let y = 2.0 + 3.2 * x - 0.35 * x * x + noiseSd * randNormalQuad();
+            points.push({ x, y });
+        }
+    }
+    return points;
+}
+
+function parseCustomQuadPoints(rawText) {
+    const lines = rawText.split(/\r?\n/);
+    const points = [];
+    for (let line of lines) {
+        let trimmed = line.trim();
+        if (!trimmed) continue;
+        let parts = trimmed.split(/[,;\t\s]+/);
+        if (parts.length >= 2) {
+            let xv = parseFloat(parts[0]);
+            let yv = parseFloat(parts[1]);
+            if (isFinite(xv) && isFinite(yv)) {
+                points.push({ x: xv, y: yv });
+            }
+        }
+    }
+    return points;
+}
+
+function solveLinear3x3(A, b) {
+    // Gaussian elimination with partial pivoting for 3x3 system A * beta = b
+    const M = [
+        [A[0][0], A[0][1], A[0][2], b[0]],
+        [A[1][0], A[1][1], A[1][2], b[1]],
+        [A[2][0], A[2][1], A[2][2], b[2]]
+    ];
+    for (let col = 0; col < 3; col++) {
+        let pivotRow = col;
+        for (let row = col + 1; row < 3; row++) {
+            if (Math.abs(M[row][col]) > Math.abs(M[pivotRow][col])) {
+                pivotRow = row;
+            }
+        }
+        [M[col], M[pivotRow]] = [M[pivotRow], M[col]];
+        if (Math.abs(M[col][col]) < 1e-14) return null;
+
+        for (let row = col + 1; row < 3; row++) {
+            let factor = M[row][col] / M[col][col];
+            for (let k = col; k <= 3; k++) {
+                M[row][k] -= factor * M[col][k];
+            }
+        }
+    }
+    const beta = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+        let sum = M[i][3];
+        for (let j = i + 1; j < 3; j++) {
+            sum -= M[i][j] * beta[j];
+        }
+        beta[i] = sum / M[i][i];
+    }
+    return beta;
+}
+
+function onQuadModeChange() {
+    const modeEl = document.getElementById("quadDatasetMode");
+    if (!modeEl) return;
+    const mode = modeEl.value;
+    const isCustom = (mode === "custom");
+    const isSym = (mode === "sym_parabola");
+
+    document.getElementById("quadCustomBox").style.display = isCustom ? "block" : "none";
+    document.getElementById("quadSlidersRow").style.display = isCustom ? "none" : "flex";
+    document.getElementById("quadResampleBtnRow").style.display = (isCustom || isSym) ? "none" : "flex";
+
+    runQuadraticLab();
+}
+
+function runQuadraticLab() {
+    const modeEl = document.getElementById("quadDatasetMode");
+    if (!modeEl) return;
+    const mode = modeEl.value;
+
+    let points = [];
+    if (mode === "custom") {
+        points = parseCustomQuadPoints(document.getElementById("quadCustomInput").value);
+    } else {
+        const n = parseInt(document.getElementById("quadNRange").value, 10);
+        const noiseSd = parseFloat(document.getElementById("quadNoiseRange").value);
+        points = generateQuadraticDataset(mode, n, noiseSd);
+    }
+
+    const n = points.length;
+    if (n < 3) return;
+
+    // Power sums for normal equations
+    let s1 = n, sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+    let sy = 0, sxy = 0, sx2y = 0;
+    for (let p of points) {
+        let x = p.x, y = p.y;
+        let x2 = x * x;
+        sx += x;
+        sx2 += x2;
+        sx3 += x2 * x;
+        sx4 += x2 * x2;
+        sy += y;
+        sxy += x * y;
+        sx2y += x2 * y;
+    }
+
+    const xBar = sx / n;
+    const yBar = sy / n;
+
+    let Sxx = 0, Syy = 0, Sxy = 0;
+    for (let p of points) {
+        let dx = p.x - xBar;
+        let dy = p.y - yBar;
+        Sxx += dx * dx;
+        Syy += dy * dy;
+        Sxy += dx * dy;
+    }
+    if (Sxx === 0 || Syy === 0) return;
+
+    // 1. Linear OLS Fit: y_hat = a + b * x
+    const bLin = Sxy / Sxx;
+    const aLin = yBar - bLin * xBar;
+    const rXY = Sxy / Math.sqrt(Sxx * Syy);
+    const r2Lin = rXY * rXY;
+
+    let rssLin = 0;
+    for (let p of points) {
+        let e = p.y - (aLin + bLin * p.x);
+        rssLin += e * e;
+    }
+    const adjR2Lin = n > 2 ? 1.0 - ((1.0 - r2Lin) * (n - 1)) / (n - 2) : r2Lin;
+
+    // 2. Parabolic OLS Fit: y_hat = beta0 + beta1 * x + beta2 * x^2
+    const beta = solveLinear3x3(
+        [
+            [s1, sx, sx2],
+            [sx, sx2, sx3],
+            [sx2, sx3, sx4]
+        ],
+        [sy, sxy, sx2y]
+    );
+    if (!beta) return;
+    const [b0, b1, b2] = beta;
+
+    let rssQuad = 0;
+    const yHatQuad = new Array(n);
+    for (let i = 0; i < n; i++) {
+        let x = points[i].x;
+        let yh = b0 + b1 * x + b2 * x * x;
+        yHatQuad[i] = yh;
+        let e = points[i].y - yh;
+        rssQuad += e * e;
+    }
+
+    const r2Quad = Math.max(0.0, Math.min(1.0, 1.0 - rssQuad / Syy));
+    const adjR2Quad = n > 3 ? 1.0 - ((1.0 - r2Quad) * (n - 1)) / (n - 3) : r2Quad;
+
+    // 3. Verify R^2_quad == r(Y, Y_hat_quad)^2
+    const yhBar = yHatQuad.reduce((a, b) => a + b, 0) / n;
+    let numCorr = 0, denYh = 0;
+    for (let i = 0; i < n; i++) {
+        let dy = points[i].y - yBar;
+        let dyh = yHatQuad[i] - yhBar;
+        numCorr += dy * dyh;
+        denYh += dyh * dyh;
+    }
+    const rFitted2 = denYh > 0 ? Math.pow(numCorr / Math.sqrt(Syy * denYh), 2) : 0.0;
+    const gainR2 = r2Quad - r2Lin;
+
+    // Format equations
+    const sLin = bLin >= 0 ? "+" : "−";
+    const sB1 = b1 >= 0 ? "+" : "−";
+    const sB2 = b2 >= 0 ? "+" : "−";
+    const eqLin = `ŷ = ${aLin.toFixed(3)} ${sLin} ${Math.abs(bLin).toFixed(3)}x`;
+    const eqQuad = `ŷ = ${b0.toFixed(3)} ${sB1} ${Math.abs(b1).toFixed(3)}x ${sB2} ${Math.abs(b2).toFixed(3)}x²`;
+
+    // Update Tables
+    document.getElementById("quadLinEq").innerText = eqLin;
+    document.getElementById("quadLinRss").innerText = rssLin.toFixed(3);
+    document.getElementById("quadLinR2").innerText = r2Lin.toFixed(4);
+    document.getElementById("quadLinAdjR2").innerText = adjR2Lin.toFixed(4);
+
+    document.getElementById("quadPolyEq").innerText = eqQuad;
+    document.getElementById("quadPolyRss").innerText = rssQuad.toFixed(3);
+    document.getElementById("quadPolyR2").innerText = r2Quad.toFixed(4);
+    document.getElementById("quadPolyAdjR2").innerText = adjR2Quad.toFixed(4);
+
+    document.getElementById("quadPearsonR").innerText = rXY.toFixed(4);
+    document.getElementById("quadPearsonR2").innerText = r2Lin.toFixed(4);
+    document.getElementById("quadR2Check").innerText = r2Quad.toFixed(4);
+    document.getElementById("quadFittedCorr2").innerText = rFitted2.toFixed(4);
+    document.getElementById("quadGainR2").innerText = `+${Math.max(0, gainR2).toFixed(4)}`;
+
+    // Dynamic Analytical Callout
+    const box = document.getElementById("quadInsightBox");
+    if (box) {
+        if (Math.abs(gainR2) < 0.015) {
+            box.style.borderTopColor = "#2ecc71";
+            box.innerHTML = `<strong>Near-Coincidence (R²_quad ≈ r²_XY):</strong> The estimated quadratic coefficient is negligible (<em>β̂₂</em> = ${b2.toFixed(4)}), so adding the <em>x²</em> term increases explained variance by only <strong>+${Math.max(0, gainR2).toFixed(4)}</strong>. Consequently, <em>R²_quad</em> (${r2Quad.toFixed(4)}) closely coincides with the squared Pearson correlation <em>r²(X, Y)</em> (${r2Lin.toFixed(4)}).`;
+        } else {
+            box.style.borderTopColor = "#9b59b6";
+            box.innerHTML = `<strong>Divergence Between R²_quad and r²_XY:</strong> Because of substantial quadratic curvature (<em>β̂₂</em> = ${b2.toFixed(4)}), Pearson's linear correlation captures only <em>r²(X, Y) = ${(r2Lin * 100).toFixed(1)}%</em> of variance, whereas parabolic regression explains <strong>R²_quad = ${(r2Quad * 100).toFixed(1)}%</strong> (+${(gainR2 * 100).toFixed(1)}% gain). Note that <em>R²_quad</em> still equals <em>r²(Y, Ŷ_quad) = ${rFitted2.toFixed(4)}</em>, the squared correlation between observed and fitted values.`;
+        }
+    }
+
+    renderQuadraticChart(points, aLin, bLin, b0, b1, b2);
+}
+
+function renderQuadraticChart(points, aLin, bLin, b0, b1, b2) {
+    if (typeof Chart === "undefined") return;
+
+    let xMin = Infinity, xMax = -Infinity;
+    for (let p of points) {
+        if (p.x < xMin) xMin = p.x;
+        if (p.x > xMax) xMax = p.x;
+    }
+    const pad = Math.max(0.3, (xMax - xMin) * 0.06);
+    const xStart = xMin - pad;
+    const xEnd = xMax + pad;
+
+    const linPts = [
+        { x: xStart, y: aLin + bLin * xStart },
+        { x: xEnd, y: aLin + bLin * xEnd }
+    ];
+
+    const polyPts = [];
+    const steps = 80;
+    for (let s = 0; s <= steps; s++) {
+        let x = xStart + ((xEnd - xStart) * s) / steps;
+        polyPts.push({ x: x, y: b0 + b1 * x + b2 * x * x });
+    }
+
+    const ctx = document.getElementById("quadRegChart").getContext("2d");
+    if (quadRegChartInstance) quadRegChartInstance.destroy();
+
+    quadRegChartInstance = new Chart(ctx, {
+        type: "scatter",
+        data: {
+            datasets: [
+                {
+                    label: "Observed Data (xᵢ, yᵢ)",
+                    data: points,
+                    backgroundColor: "rgba(128, 128, 128, 0.6)",
+                    borderColor: "rgba(128, 128, 128, 0.9)",
+                    pointRadius: 4
+                },
+                {
+                    label: "Linear OLS Fit (ŷ = a + b x)",
+                    data: linPts,
+                    type: "line",
+                    borderColor: "#3498db",
+                    borderWidth: 2.3,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    fill: false
+                },
+                {
+                    label: "Parabolic OLS Fit (ŷ = β₀ + β₁x + β₂x²)",
+                    data: polyPts,
+                    type: "line",
+                    borderColor: "#9b59b6",
+                    borderWidth: 2.8,
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0.25
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { type: "linear", title: { display: true, text: "Predictor Variable (X)" }, min: xStart, max: xEnd },
+                y: { type: "linear", title: { display: true, text: "Response Variable (Y)" } }
+            }
+        }
+    });
+}
+
+function tryInitHomework9() {
+    if (typeof Chart === "undefined" || !document.getElementById("poisPathsChart") || !document.getElementById("quadRegChart")) {
+        setTimeout(tryInitHomework9, 50);
+        return;
+    }
+    runPoissonLab();
+    runQuadraticLab();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", tryInitHomework9);
+} else {
+    tryInitHomework9();
+}
+</script> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Matteo Sulmona. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-about",
+    title: "about",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-projects",
+          title: "Projects",
+          description: "Some of my best projects.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/projects/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "This is a description of the page. You can modify it in '_pages/cv.md'. You can also change or remove the top pdf download button.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "post-a-post-with-marimo-snippets",
+        
+          title: "a post with marimo snippets",
+        
+        description: "running Python in the browser with marimo",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/marimo/";
+          
+        },
+      },{id: "post-a-post-with-plotly-js",
+        
+          title: "a post with plotly.js",
+        
+        description: "this is what included plotly.js code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2025/plotly/";
+          
+        },
+      },{id: "post-a-post-with-image-galleries",
+        
+          title: "a post with image galleries",
+        
+        description: "this is what included image galleries could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/photo-gallery/";
+          
+        },
+      },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-a-post-with-tabs",
+        
+          title: "a post with tabs",
+        
+        description: "this is what included tabs in a post could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/tabs/";
+          
+        },
+      },{id: "post-a-post-with-typograms",
+        
+          title: "a post with typograms",
+        
+        description: "this is what included typograms code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/typograms/";
+          
+        },
+      },{id: "post-a-post-that-can-be-cited",
+        
+          title: "a post that can be cited",
+        
+        description: "this is what a post that can be cited looks like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/post-citation/";
+          
+        },
+      },{id: "post-a-post-with-pseudo-code",
+        
+          title: "a post with pseudo code",
+        
+        description: "this is what included pseudo code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/pseudocode/";
+          
+        },
+      },{id: "post-a-post-with-code-diff",
+        
+          title: "a post with code diff",
+        
+        description: "this is how you can display code diffs",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/code-diff/";
+          
+        },
+      },{id: "post-a-post-with-advanced-image-components",
+        
+          title: "a post with advanced image components",
+        
+        description: "this is what advanced image components could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/advanced-images/";
+          
+        },
+      },{id: "post-a-post-with-vega-lite",
+        
+          title: "a post with vega lite",
+        
+        description: "this is what included vega lite code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/vega-lite/";
+          
+        },
+      },{id: "post-a-post-with-geojson",
+        
+          title: "a post with geojson",
+        
+        description: "this is what included geojson code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/geojson-map/";
+          
+        },
+      },{id: "post-a-post-with-echarts",
+        
+          title: "a post with echarts",
+        
+        description: "this is what included echarts code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/echarts/";
+          
+        },
+      },{id: "post-a-post-with-chart-js",
+        
+          title: "a post with chart.js",
+        
+        description: "this is what included chart.js code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2024/chartjs/";
+          
+        },
+      },{id: "post-a-post-with-tikzjax",
+        
+          title: "a post with TikZJax",
+        
+        description: "this is what included TikZ code could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/tikzjax/";
+          
+        },
+      },{id: "post-a-post-with-bibliography",
+        
+          title: "a post with bibliography",
+        
+        description: "an example of a blog post with bibliography",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/post-bibliography/";
+          
+        },
+      },{id: "post-a-post-with-jupyter-notebook",
+        
+          title: "a post with jupyter notebook",
+        
+        description: "an example of a blog post with jupyter notebook",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/jupyter-notebook/";
+          
+        },
+      },{id: "post-a-post-with-custom-blockquotes",
+        
+          title: "a post with custom blockquotes",
+        
+        description: "an example of a blog post with custom blockquotes",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/custom-blockquotes/";
+          
+        },
+      },{id: "post-a-post-with-table-of-contents-on-a-sidebar",
+        
+          title: "a post with table of contents on a sidebar",
+        
+        description: "an example of a blog post with table of contents on a sidebar",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/sidebar-table-of-contents/";
+          
+        },
+      },{id: "post-a-post-with-audios",
+        
+          title: "a post with audios",
+        
+        description: "this is what included audios could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/audios/";
+          
+        },
+      },{id: "post-a-post-with-videos",
+        
+          title: "a post with videos",
+        
+        description: "this is what included videos could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/videos/";
+          
+        },
+      },{id: "post-displaying-beautiful-interactive-tables",
+        
+          title: "displaying beautiful interactive tables",
+        
+        description: "an example of how to use interactive tables in al-folio",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/tables/";
+          
+        },
+      },{id: "post-a-post-with-table-of-contents",
+        
+          title: "a post with table of contents",
+        
+        description: "an example of a blog post with table of contents",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2023/table-of-contents/";
+          
+        },
+      },{id: "post-a-post-with-giscus-comments",
+        
+          title: "a post with giscus comments",
+        
+        description: "an example of a blog post with giscus comments",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2022/giscus-comments/";
+          
+        },
+      },{id: "post-یک-نوشتهٔ-راست-چین",
+        
+          title: "یک نوشتهٔ راست‌چین",
+        
+        description: "نمونه‌ای از پشتیبانی زبان‌های راست‌چین",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2022/rtl/";
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "post-a-post-with-redirect",
+        
+          title: "a post with redirect",
+        
+        description: "you can also redirect to assets like pdf",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/assets/pdf/example_pdf.pdf";
+          
+        },
+      },{id: "post-a-post-with-diagrams",
+        
+          title: "a post with diagrams",
+        
+        description: "an example of a blog post with diagrams",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2021/diagrams/";
+          
+        },
+      },{id: "post-a-distill-style-blog-post",
+        
+          title: "a distill-style blog post",
+        
+        description: "an example of a distill-style blog post and main elements",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2021/distill/";
+          
+        },
+      },{id: "post-a-post-with-twitter",
+        
+          title: "a post with twitter",
+        
+        description: "an example of a blog post with twitter",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2020/twitter/";
+          
+        },
+      },{id: "post-a-post-with-disqus-comments",
+        
+          title: "a post with disqus comments",
+        
+        description: "an example of a blog post with disqus comments",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/disqus-comments/";
+          
+        },
+      },{id: "post-a-post-with-math",
+        
+          title: "a post with math",
+        
+        description: "an example of a blog post with some math",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/math/";
+          
+        },
+      },{id: "post-a-post-with-code",
+        
+          title: "a post with code",
+        
+        description: "an example of a blog post with some code",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/code/";
+          
+        },
+      },{id: "post-a-post-with-images",
+        
+          title: "a post with images",
+        
+        description: "this is what included images could look like",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/images/";
+          
+        },
+      },{id: "post-a-post-with-formatting-and-links",
+        
+          title: "a post with formatting and links",
+        
+        description: "march & april, looking forward to summer",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2015/formatting-and-links/";
+          
+        },
+      },{id: "books-the-godfather",
+          title: 'The Godfather',
+          description: "",
+          section: "Books",handler: () => {
+              window.location.href = "/books/the_godfather/";
+            },},{id: "news-a-simple-inline-announcement",
+          title: 'A simple inline announcement.',
+          description: "",
+          section: "News",},{id: "news-a-long-announcement-with-details",
+          title: 'A long announcement with details',
+          description: "",
+          section: "News",handler: () => {
+              window.location.href = "/news/announcement_2/";
+            },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
+          title: 'A simple inline announcement with Markdown emoji! <img class="emoji" title=":sparkles:" alt=":sparkles:" src="https://github.githubassets.com/images/icons/emoji/unicode/2728.png" height="20" width="20"> <img class="emoji" title=":smile:" alt=":smile:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f604.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "projects-poisson-processes-cauchy-schwarz-amp-parabolic-regression",
+          title: 'Poisson Processes, Cauchy–Schwarz &amp; Parabolic Regression',
+          description: "Simulation and analytical proofs for homogeneous Poisson processes, Cauchy–Schwarz and Hölder inequalities, and quadratic OLS regression vs. R².",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework9/";
+            },},{id: "projects-ecc-public-key-cryptography",
+          title: 'ECC Public-Key Cryptography',
+          description: "A toy example of elliptic-curve scalar multiplication and statistical property exploration.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/1_project/";
+            },},{id: "projects-wallet-pipeline-amp-key-derivation",
+          title: 'Wallet Pipeline &amp; Key Derivation',
+          description: "Research on how Ethereum wallets handle hashing, seeds, and cryptographic primitives.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/2_project/";
+            },},{id: "projects-encryption-amp-cryptanalysis",
+          title: 'Encryption &amp; Cryptanalysis',
+          description: "Comparing ECC and Caesar ciphers, statistical leaks, and key-space attacks.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/3_project/";
+            },},{id: "projects-stochastic-penetration-models",
+          title: 'Stochastic Penetration Models',
+          description: "Simulating network breaches using Bernoulli and Rademacher stochastic processes.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework3/";
+            },},{id: "projects-welford-39-s-algorithm-amp-sampling-distributions",
+          title: 'Welford&#39;s Algorithm &amp; Sampling Distributions',
+          description: "Online variance computation and empirical verification of estimator unbiasedness and consistency across multi-system penetration trajectories.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework4/";
+            },},{id: "projects-riemann-vs-lebesgue-integration-amp-normal-cdf-approximations",
+          title: 'Riemann vs. Lebesgue Integration &amp; Normal CDF Approximations',
+          description: "Comparative numerical measure theory, Lebesgue-Riemann integration engine, and non-elementary Standard Normal CDF algorithms.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework5/";
+            },},{id: "projects-statistical-independence-amp-contingency-analysis",
+          title: 'Statistical Independence &amp; Contingency Analysis',
+          description: "Programmatic contingency table construction, marginal and conditional frequency profiling, Pearson's Chi-square test, and causal inference discussion.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework6/";
+            },},{id: "projects-modes-of-convergence-amp-bayesian-statistical-inference",
+          title: 'Modes of Convergence &amp; Bayesian Statistical Inference',
+          description: "Convergence of random variables (LLN, CLT and the √n scaling) and Bayesian updating with prior, likelihood and posterior.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework7/";
+            },},{id: "projects-correlation-ordinary-least-squares-regression-amp-independence",
+          title: 'Correlation, Ordinary Least Squares Regression &amp; Independence',
+          description: "Analytical derivation of OLS regression parameters, dual regression lines, geometric mean verification of Pearson's r, and formal proof that statistical independence implies uncorrelation.",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/homework8/";
+            },},{id: "teachings-data-science-fundamentals",
+          title: 'Data Science Fundamentals',
+          description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/data-science-fundamentals/";
+            },},{id: "teachings-introduction-to-machine-learning",
+          title: 'Introduction to Machine Learning',
+          description: "This course provides an introduction to machine learning concepts, algorithms, and applications. Students will learn about supervised and unsupervised learning, model evaluation, and practical implementations.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/introduction-to-machine-learning/";
+            },},{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/assets/pdf/CV_Europeo%20Matteo%20Sulmona.pdf", "_blank");
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%73%75%6C%6D%6F%6E%61.%32%33%34%37%32%31%34@%73%74%75%64%65%6E%74%69.%75%6E%69%72%6F%6D%61%31.%69%74", "_blank");
+        },
+      },{
+        id: 'social-linkedin',
+        title: 'LinkedIn',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.linkedin.com/in/matteo-sulmona-6a095633a", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>

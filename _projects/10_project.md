@@ -10,7 +10,7 @@ permalink: /projects/homework9/
 
 This assignment addresses three interconnected topics in stochastic modeling, functional inequalities, and least-squares estimation:
 1. **Homogeneous Poisson Process (HPP):** Simulating event trajectories at rate $$\lambda$$, deriving and proving the theoretical distributions of interarrival times ($$\text{Exponential}(\lambda)$$) and arrival times ($$\text{Erlang}(n, \lambda)$$), and comparing empirical histograms against analytical densities.
-2. **Cauchy–Schwarz & Hölder Inequalities:** Proving $$|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2$$ to establish the normalization $$r \in [-1, 1]$$ of Pearson's correlation coefficient, together with its $$L^p$$–$$L^q$$ generalization via Young's inequality.
+2. **Cauchy–Schwarz & Hölder Inequalities:** Proving $$\lvert\mathbf{x} \cdot \mathbf{y}\rvert \le \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$$ to establish the normalization $$r \in [-1, 1]$$ of Pearson's correlation coefficient, together with its $$\ell^p$$–$$\ell^q$$ generalization via Young's inequality.
 3. **Parabolic (Quadratic) OLS Regression & $$R^2$$:** Solving the $$3 \times 3$$ normal equations for $$\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2$$, contrasting $$R^2_{\text{quad}}$$ against the linear case, and determining the exact algebraic conditions under which $$R^2_{\text{quad}}$$ coincides with $$r_{XY}^2$$.
 
 ---
@@ -23,12 +23,14 @@ A counting process $$\{N(t), \, t \ge 0\}$$ is a **homogeneous Poisson process (
 1. $$N(0) = 0$$;
 2. **Independent increments:** For any $$0 \le t_0 < t_1 < \dots < t_k$$, the increments $$N(t_1)-N(t_0), \dots, N(t_k)-N(t_{k-1})$$ are mutually independent;
 3. **Stationary Poisson increments:** For all $$s \ge 0$$ and $$t > 0$$, the number of events in $$(s, s+t]$$ satisfies:
+
    $$
    P\left(N(s + t) - N(s) = k\right) = \frac{(\lambda t)^k e^{-\lambda t}}{k!}, \qquad k = 0, 1, 2, \dots
    $$
+
    with expectation $$\mathbb{E}[N(t)] = \lambda t$$ and variance $$\text{Var}(N(t)) = \lambda t$$.
 
-Let $$S_0 = 0$$ and let $$S_n = \inf\{t \ge 0 : N(t) \ge n\}$$ denote the **$n$-th arrival time** (for $$n \ge 1$$), while $$T_n = S_n - S_{n-1}$$ denotes the **$n$-th interarrival time**. To simulate exact trajectories on $$[0, T_{\max}]$$, we draw independent uniforms $$U_n \sim \text{Uniform}(0, 1)$$ and generate exponential interarrivals via inverse CDF sampling:
+Let $$S_0 = 0$$ and let $$S_n = \inf\{t \ge 0 : N(t) \ge n\}$$ denote the **$$n$$-th arrival time** (for $$n \ge 1$$), while $$T_n = S_n - S_{n-1}$$ denotes the **$$n$$-th interarrival time**. To simulate exact trajectories on $$[0, T_{\max}]$$, we draw independent uniforms $$U_n \sim \text{Uniform}(0, 1)$$ and generate exponential interarrivals via inverse CDF sampling:
 
 $$
 T_n = -\frac{1}{\lambda}\ln(1 - U_n), \qquad S_n = \sum_{i=1}^n T_i, \qquad N(t) = \sum_{n=1}^{\infty} \mathbf{1}_{\{S_n \le t\}}
@@ -55,19 +57,15 @@ $$
         <text x="50" y="98" fill="currentColor" font-size="11" text-anchor="end">2</text>
         <text x="50" y="63" fill="currentColor" font-size="11" text-anchor="end">3</text>
 
-        <!-- Step Function N(t) -->
-        <!-- Step 0: [65, 195] at y=165 -->
+        <!-- Step Function N(t), right-continuous: closed dot = value taken at the jump -->
         <line x1="65" y1="165" x2="195" y2="165" stroke="#3498db" stroke-width="3" />
         <circle cx="195" cy="165" r="4" fill="none" stroke="#3498db" stroke-width="2" />
-        <!-- Step 1: [195, 360] at y=130 -->
         <circle cx="195" cy="130" r="4.5" fill="#3498db" />
         <line x1="195" y1="130" x2="360" y2="130" stroke="#3498db" stroke-width="3" />
         <circle cx="360" cy="130" r="4" fill="none" stroke="#3498db" stroke-width="2" />
-        <!-- Step 2: [360, 565] at y=95 -->
         <circle cx="360" cy="95" r="4.5" fill="#3498db" />
         <line x1="360" y1="95" x2="565" y2="95" stroke="#3498db" stroke-width="3" />
         <circle cx="565" cy="95" r="4" fill="none" stroke="#3498db" stroke-width="2" />
-        <!-- Step 3: [565, 690] at y=60 -->
         <circle cx="565" cy="60" r="4.5" fill="#3498db" />
         <line x1="565" y1="60" x2="690" y2="60" stroke="#3498db" stroke-width="3" />
 
@@ -107,19 +105,25 @@ $$
 
 **Proof:**
 1. **First Interarrival Time $$T_1$$:** For any $$t \ge 0$$, the first arrival occurs strictly after time $$t$$ if and only if zero events occur in $$[0, t]$$:
+
    $$
    P(T_1 > t) = P(N(t) = 0) = \frac{(\lambda t)^0 e^{-\lambda t}}{0!} = e^{-\lambda t}
    $$
+
    Therefore, $$F_{T_1}(t) = 1 - P(T_1 > t) = 1 - e^{-\lambda t}$$ for $$t \ge 0$$, and differentiating gives $$f_{T_1}(t) = \lambda e^{-\lambda t}$$.
 2. **Subsequent Interarrival Times $$T_n$$ ($$n \ge 2$$) & Independence:** Condition on the previous arrival times $$S_1 = s_1, \dots, S_{n-1} = s_{n-1}$$ (with $$0 < s_1 < \dots < s_{n-1}$$). By definition, $$T_n > t$$ if and only if no events occur in the interval $$(s_{n-1}, s_{n-1} + t]$$:
+
    $$
    \begin{aligned}
-   P\left(T_n > t \;\middle|\; S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) &= P\left(N(s_{n-1} + t) - N(s_{n-1}) = 0 \;\middle|\; S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) \\
+   P\left(T_n > t \mid S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) &= P\left(N(s_{n-1} + t) - N(s_{n-1}) = 0 \mid S_1 = s_1, \dots, S_{n-1} = s_{n-1}\right) \\
    &= P\left(N(s_{n-1} + t) - N(s_{n-1}) = 0\right) \qquad \text{(by independent increments)} \\
    &= P\left(N(t) = 0\right) = e^{-\lambda t} \qquad \text{(by stationary increments)}
    \end{aligned}
    $$
+
    Because this conditional survival function depends neither on $$(s_1, \dots, s_{n-1})$$ nor on $$n$$, $$T_n$$ is independent of $$(T_1, \dots, T_{n-1})$$ and follows $$\text{Exponential}(\lambda)$$. $$\blacksquare$$
+
+   *(Remark on rigor: the event $$\{S_1 = s_1, \dots, S_{n-1} = s_{n-1}\}$$ has probability zero, so the conditioning is meant in the sense of regular conditional probabilities. Equivalently, one uses that $$S_{n-1}$$ is a stopping time and that the process restarted at $$S_{n-1}$$ is again an HPP independent of the past.)*
 
 #### Theorem 2 & Proof: Distribution of Arrival Times $$S_n$$
 
@@ -153,73 +157,82 @@ $$
 M_{S_n}(u) = \prod_{i=1}^n M_{T_i}(u) = \left(\frac{\lambda}{\lambda - u}\right)^n, \qquad u < \lambda
 $$
 
-which is the unique MGF of a $$\text{Gamma}(n, \lambda)$$ distribution. $$\blacksquare$$
+which is the MGF of a $$\text{Gamma}(n, \lambda)$$ distribution; since an MGF finite in a neighborhood of $$0$$ determines the distribution uniquely, $$S_n \sim \text{Gamma}(n, \lambda)$$. $$\blacksquare$$
 
 #### Empirical vs. Theoretical Distribution Comparison
 
 When simulating $$M$$ independent realizations of a Poisson process at rate $$\lambda$$:
-* **Interarrival Times:** Pooling all interarrival durations $$\{T_{m,i}\}$$ yields an empirical histogram that converges almost surely (by the Glivenko–Cantelli theorem) to the monotonically decreasing exponential density $$f_T(t) = \lambda e^{-\lambda t}$$, with mode at $$t = 0$$, empirical mean $$\bar{T} \approx 1/\lambda$$, and empirical variance $$s_T^2 \approx 1/\lambda^2$$.
-* **Arrival Times:** Recording the $$n$$-th event timestamp $$\{S_{m,n}\}_{m=1}^M$$ across trials yields a unimodal, right-skewed empirical histogram centered around $$\mathbb{E}[S_n] = n/\lambda$$ with spread $$\text{SD}(S_n) = \sqrt{n}/\lambda$$, matching $$f_{S_n}(t) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!}$$ (and approaching a Gaussian curve $$\mathcal{N}(n/\lambda, n/\lambda^2)$$ for large $$n$$ by the Central Limit Theorem).
+* **Interarrival Times:** Pooling interarrival durations $$\{T_{m,i}\}$$ yields i.i.d. $$\text{Exponential}(\lambda)$$ samples. By the law of large numbers the empirical mean and variance converge to $$1/\lambda$$ and $$1/\lambda^2$$, and the empirical CDF converges uniformly almost surely to $$1 - e^{-\lambda t}$$ (Glivenko–Cantelli); consequently the normalized histogram approximates the monotonically decreasing density $$f_T(t) = \lambda e^{-\lambda t}$$ (mode at $$t = 0$$) as $$M$$ grows and bin width shrinks. *Caution:* the pool must contain a number of interarrivals per path that does not depend on their values (e.g., always the first $$n$$). Keeping only the interarrivals that end before a fixed horizon $$T$$ biases the sample mean downward, and adding the interval that straddles $$T$$ biases it upward (inspection paradox).
+* **Arrival Times:** Recording the $$n$$-th event timestamp $$\{S_{m,n}\}_{m=1}^M$$ across trials yields a right-skewed empirical histogram centered around $$\mathbb{E}[S_n] = n/\lambda$$ with spread $$\text{SD}(S_n) = \sqrt{n}/\lambda$$, matching $$f_{S_n}(t) = \frac{\lambda^n t^{n-1} e^{-\lambda t}}{(n-1)!}$$ (unimodal with mode $$(n-1)/\lambda$$ for $$n \ge 2$$, monotone for $$n = 1$$, and approaching a Gaussian curve $$\mathcal{N}(n/\lambda, n/\lambda^2)$$ for large $$n$$ by the Central Limit Theorem).
 
 ---
 
-### 1.B. Proof of the Cauchy–Schwarz Inequality & Hölder's Generalization
+### 2. Proof of the Cauchy–Schwarz Inequality & Hölder's Generalization
 
 #### Theorem & Proof of the Cauchy–Schwarz Inequality
 
 **Theorem (Cauchy–Schwarz Inequality):** For any two vectors $$\mathbf{x} = (x_1, \dots, x_n)^\top$$ and $$\mathbf{y} = (y_1, \dots, y_n)^\top$$ in $$\mathbb{R}^n$$ (or any real inner product space $$(V, \langle \cdot, \cdot \rangle)$$),
 
 $$
-|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \, \|\mathbf{y}\|_2 \qquad \Longleftrightarrow \qquad \left|\sum_{i=1}^n x_i y_i\right| \le \sqrt{\sum_{i=1}^n x_i^2} \, \sqrt{\sum_{i=1}^n y_i^2}
+\lvert\mathbf{x} \cdot \mathbf{y}\rvert \le \lVert\mathbf{x}\rVert_2 \, \lVert\mathbf{y}\rVert_2 \qquad \Longleftrightarrow \qquad \left\lvert\sum_{i=1}^n x_i y_i\right\rvert \le \sqrt{\sum_{i=1}^n x_i^2} \, \sqrt{\sum_{i=1}^n y_i^2}
 $$
 
 with equality if and only if $$\mathbf{x}$$ and $$\mathbf{y}$$ are linearly dependent.
 
 **Proof (Non-Negative Quadratic Polynomial Method):**
 * **Case 1 ($$\mathbf{y} = \mathbf{0}$$):** Both sides equal $$0$$, so the inequality holds trivially with equality.
-* **Case 2 ($$\mathbf{y} \neq \mathbf{0}$$):** Then $$\|\mathbf{y}\|_2^2 = \sum_{i=1}^n y_i^2 > 0$$. For every real scalar $$t \in \mathbb{R}$$, the squared Euclidean norm of $$\mathbf{x} - t\mathbf{y}$$ is non-negative:
+* **Case 2 ($$\mathbf{y} \neq \mathbf{0}$$):** Then $$\lVert\mathbf{y}\rVert_2^2 = \sum_{i=1}^n y_i^2 > 0$$. For every real scalar $$t \in \mathbb{R}$$, the squared Euclidean norm of $$\mathbf{x} - t\mathbf{y}$$ is non-negative:
+
   $$
-  p(t) = \|\mathbf{x} - t\mathbf{y}\|_2^2 = \sum_{i=1}^n (x_i - t y_i)^2 = \left(\sum_{i=1}^n y_i^2\right) t^2 - 2\left(\sum_{i=1}^n x_i y_i\right) t + \left(\sum_{i=1}^n x_i^2\right) \ge 0
+  p(t) = \lVert\mathbf{x} - t\mathbf{y}\rVert_2^2 = \sum_{i=1}^n (x_i - t y_i)^2 = \left(\sum_{i=1}^n y_i^2\right) t^2 - 2\left(\sum_{i=1}^n x_i y_i\right) t + \left(\sum_{i=1}^n x_i^2\right) \ge 0
   $$
-  Writing $$A = \|\mathbf{y}\|_2^2 > 0$$, $$B = -2(\mathbf{x} \cdot \mathbf{y})$$, and $$C = \|\mathbf{x}\|_2^2$$, the quadratic polynomial $$p(t) = A t^2 + B t + C$$ satisfies $$p(t) \ge 0$$ for all $$t \in \mathbb{R}$$. Consequently, it cannot have two distinct real roots, so its discriminant must satisfy $$\Delta = B^2 - 4AC \le 0$$:
+
+  Writing $$A = \lVert\mathbf{y}\rVert_2^2 > 0$$, $$B = -2(\mathbf{x} \cdot \mathbf{y})$$, and $$C = \lVert\mathbf{x}\rVert_2^2$$, the quadratic polynomial $$p(t) = A t^2 + B t + C$$ satisfies $$p(t) \ge 0$$ for all $$t \in \mathbb{R}$$. Consequently, it cannot have two distinct real roots, so its discriminant must satisfy $$\Delta = B^2 - 4AC \le 0$$:
+
   $$
-  \Delta = 4(\mathbf{x} \cdot \mathbf{y})^2 - 4\|\mathbf{x}\|_2^2 \|\mathbf{y}\|_2^2 \le 0 \implies (\mathbf{x} \cdot \mathbf{y})^2 \le \|\mathbf{x}\|_2^2 \|\mathbf{y}\|_2^2
+  \Delta = 4(\mathbf{x} \cdot \mathbf{y})^2 - 4\lVert\mathbf{x}\rVert_2^2 \lVert\mathbf{y}\rVert_2^2 \le 0 \implies (\mathbf{x} \cdot \mathbf{y})^2 \le \lVert\mathbf{x}\rVert_2^2 \lVert\mathbf{y}\rVert_2^2
   $$
-  Taking square roots on both sides gives $$|\mathbf{x} \cdot \mathbf{y}| \le \|\mathbf{x}\|_2 \|\mathbf{y}\|_2$$. Equality holds iff $$\Delta = 0$$, i.e., iff there exists $$t_0 = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{y}\|_2^2}$$ such that $$\|\mathbf{x} - t_0 \mathbf{y}\|_2^2 = 0 \iff \mathbf{x} = t_0 \mathbf{y}$$. $$\blacksquare$$
+
+  Taking square roots on both sides gives $$\lvert\mathbf{x} \cdot \mathbf{y}\rvert \le \lVert\mathbf{x}\rVert_2 \lVert\mathbf{y}\rVert_2$$. Equality holds iff $$\Delta = 0$$, i.e., iff $$p$$ has a double root $$t_0 = \frac{\mathbf{x} \cdot \mathbf{y}}{\lVert\mathbf{y}\rVert_2^2}$$ with $$\lVert\mathbf{x} - t_0 \mathbf{y}\rVert_2^2 = 0 \iff \mathbf{x} = t_0 \mathbf{y}$$. $$\blacksquare$$
 
 **Role in Normalizing Pearson's $$r$$:**
-Applying Cauchy–Schwarz to the mean-centered vectors $$\tilde{x}_i = x_i - \bar{x}$$ and $$\tilde{y}_i = y_i - \bar{y}$$ gives:
+Applying Cauchy–Schwarz to the mean-centered vectors $$\tilde{x}_i = x_i - \bar{x}$$ and $$\tilde{y}_i = y_i - \bar{y}$$ gives, whenever $$S_{xx}, S_{yy} > 0$$:
 
 $$
-\left|\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})\right| \le \sqrt{\sum_{i=1}^n (x_i - \bar{x})^2} \, \sqrt{\sum_{i=1}^n (y_i - \bar{y})^2} \implies |r| = \frac{|S_{xy}|}{\sqrt{S_{xx} S_{yy}}} \le 1 \implies r \in [-1, 1]
+\left\lvert\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})\right\rvert \le \sqrt{\sum_{i=1}^n (x_i - \bar{x})^2} \, \sqrt{\sum_{i=1}^n (y_i - \bar{y})^2} \implies \lvert r\rvert = \frac{\lvert S_{xy}\rvert}{\sqrt{S_{xx} S_{yy}}} \le 1 \implies r \in [-1, 1]
 $$
 
 #### Generalization: Proof of Hölder's Inequality
 
-**Theorem (Hölder's Inequality):** Let $$p, q \in (1, \infty)$$ be **conjugate Hölder exponents** satisfying $$\frac{1}{p} + \frac{1}{q} = 1$$. For any $$\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$$ (or $$f \in L^p(\Omega), g \in L^q(\Omega)$$),
+**Theorem (Hölder's Inequality):** Let $$p, q \in (1, \infty)$$ be **conjugate Hölder exponents** satisfying $$\frac{1}{p} + \frac{1}{q} = 1$$. For any $$\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$$ (and, analogously, for $$f \in L^p(\Omega)$$, $$g \in L^q(\Omega)$$),
 
 $$
-\sum_{i=1}^n |x_i y_i| \le \left(\sum_{i=1}^n |x_i|^p\right)^{1/p} \left(\sum_{i=1}^n |y_i|^q\right)^{1/q} = \|\mathbf{x}\|_p \, \|\mathbf{y}\|_q
+\sum_{i=1}^n \lvert x_i y_i\rvert \le \left(\sum_{i=1}^n \lvert x_i\rvert^p\right)^{1/p} \left(\sum_{i=1}^n \lvert y_i\rvert^q\right)^{1/q} = \lVert\mathbf{x}\rVert_p \, \lVert\mathbf{y}\rVert_q
 $$
 
-*(Note: Setting $$p = q = 2$$ gives $$\frac{1}{2} + \frac{1}{2} = 1$$ and recovers the Cauchy–Schwarz inequality directly.)*
+*(Note: Setting $$p = q = 2$$ gives $$\frac{1}{2} + \frac{1}{2} = 1$$ and recovers the Cauchy–Schwarz inequality, since $$\left\lvert\sum_i x_i y_i\right\rvert \le \sum_i \lvert x_i y_i\rvert$$.)*
 
 **Proof (Via Young's Inequality):**
 1. **Lemma (Young's Inequality):** For any $$a, b \ge 0$$ and conjugate exponents $$\frac{1}{p} + \frac{1}{q} = 1$$, $$ab \le \frac{a^p}{p} + \frac{b^q}{q}$$.
+
    *Proof of Lemma:* If $$a = 0$$ or $$b = 0$$, the inequality is trivial. For $$a, b > 0$$, because $$x \mapsto \ln(x)$$ is strictly concave on $$(0, \infty)$$, Jensen's inequality with weights $$\theta = \frac{1}{p}$$ and $$1 - \theta = \frac{1}{q}$$ yields:
+
    $$
    \ln\left(\frac{a^p}{p} + \frac{b^q}{q}\right) \ge \frac{1}{p}\ln(a^p) + \frac{1}{q}\ln(b^q) = \ln(a) + \ln(b) = \ln(ab)
    $$
+
    Exponentiating both sides (since $$\exp$$ is strictly increasing) gives $$ab \le \frac{a^p}{p} + \frac{b^q}{q}$$.
-2. **Proof of Hölder's Inequality:** If $$\|\mathbf{x}\|_p = 0$$ or $$\|\mathbf{y}\|_q = 0$$, both sides vanish. Otherwise, define normalized unit vectors $$u_i = \frac{|x_i|}{\|\mathbf{x}\|_p}$$ and $$v_i = \frac{|y_i|}{\|\mathbf{y}\|_q}$$ so that $$\sum_{i=1}^n u_i^p = 1$$ and $$\sum_{i=1}^n v_i^q = 1$$. Applying Young's inequality term-by-term and summing over $$i = 1, \dots, n$$:
+2. **Proof of Hölder's Inequality:** If $$\lVert\mathbf{x}\rVert_p = 0$$ or $$\lVert\mathbf{y}\rVert_q = 0$$, both sides vanish. Otherwise, define the normalized vectors $$u_i = \frac{\lvert x_i\rvert}{\lVert\mathbf{x}\rVert_p}$$ and $$v_i = \frac{\lvert y_i\rvert}{\lVert\mathbf{y}\rVert_q}$$ so that $$\sum_{i=1}^n u_i^p = 1$$ and $$\sum_{i=1}^n v_i^q = 1$$. Applying Young's inequality term-by-term and summing over $$i = 1, \dots, n$$:
+
    $$
-   \frac{1}{\|\mathbf{x}\|_p \|\mathbf{y}\|_q} \sum_{i=1}^n |x_i y_i| = \sum_{i=1}^n u_i v_i \le \sum_{i=1}^n \left(\frac{u_i^p}{p} + \frac{v_i^q}{q}\right) = \frac{1}{p}\sum_{i=1}^n u_i^p + \frac{1}{q}\sum_{i=1}^n v_i^q = \frac{1}{p}(1) + \frac{1}{q}(1) = 1
+   \frac{1}{\lVert\mathbf{x}\rVert_p \lVert\mathbf{y}\rVert_q} \sum_{i=1}^n \lvert x_i y_i\rvert = \sum_{i=1}^n u_i v_i \le \sum_{i=1}^n \left(\frac{u_i^p}{p} + \frac{v_i^q}{q}\right) = \frac{1}{p}\sum_{i=1}^n u_i^p + \frac{1}{q}\sum_{i=1}^n v_i^q = \frac{1}{p}(1) + \frac{1}{q}(1) = 1
    $$
-   Multiplying through by $$\|\mathbf{x}\|_p \|\mathbf{y}\|_q$$ completes the proof. $$\blacksquare$$
+
+   Multiplying through by $$\lVert\mathbf{x}\rVert_p \lVert\mathbf{y}\rVert_q$$ completes the proof. $$\blacksquare$$
 
 ---
 
-### 2. Parabolic Regression & Coefficient of Determination ($$R^2$$)
+### 3. Parabolic Regression & Coefficient of Determination ($$R^2$$)
 
 #### OLS Formulation for Quadratic Regression
 
@@ -229,13 +242,13 @@ $$
 \hat{y}_i = \beta_0 + \beta_1 x_i + \beta_2 x_i^2, \qquad i = 1, \dots, n
 $$
 
-In matrix notation, let $$\mathbf{y} = (y_1, \dots, y_n)^\top \in \mathbb{R}^n$$, $$\boldsymbol{\beta} = (\beta_0, \beta_1, \beta_2)^\top \in \mathbb{R}^3$$, and let $$\mathbf{X} \in \mathbb{R}^{n \times 3}$$ be the Vandermonde design matrix whose $$i$$-th row is $$\mathbf{x}_i^\top = (1, \; x_i, \; x_i^2)$$. Minimizing the **Residual Sum of Squares**:
+In matrix notation, let $$\mathbf{y} = (y_1, \dots, y_n)^\top \in \mathbb{R}^n$$, $$\boldsymbol{\beta} = (\beta_0, \beta_1, \beta_2)^\top \in \mathbb{R}^3$$, and let $$\mathbf{X} \in \mathbb{R}^{n \times 3}$$ be the Vandermonde design matrix whose $$i$$-th row is $$(1, \; x_i, \; x_i^2)$$. Minimizing the **Residual Sum of Squares**:
 
 $$
-\min_{\beta_0, \beta_1, \beta_2 \in \mathbb{R}} \; RSS(\boldsymbol{\beta}) = \sum_{i=1}^n \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right)^2 = \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|_2^2
+\min_{\beta_0, \beta_1, \beta_2 \in \mathbb{R}} \; RSS(\boldsymbol{\beta}) = \sum_{i=1}^n \left(y_i - \beta_0 - \beta_1 x_i - \beta_2 x_i^2\right)^2 = \lVert\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\rVert_2^2
 $$
 
-sets the gradient $$\nabla_{\boldsymbol{\beta}} RSS(\boldsymbol{\beta}) = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{0}$$, yielding the **$3 \times 3$ system of normal equations** $$(\mathbf{X}^\top \mathbf{X})\hat{\boldsymbol{\beta}} = \mathbf{X}^\top \mathbf{y}$$:
+sets the gradient $$\nabla_{\boldsymbol{\beta}} RSS(\boldsymbol{\beta}) = -2\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{0}$$, yielding the **$$3 \times 3$$ system of normal equations** $$(\mathbf{X}^\top \mathbf{X})\hat{\boldsymbol{\beta}} = \mathbf{X}^\top \mathbf{y}$$:
 
 $$
 \begin{pmatrix}
@@ -260,7 +273,7 @@ Whenever $$X$$ takes at least three distinct values, $$\mathbf{X}$$ has full col
 
 #### Coefficient of Determination $$R^2$$: Parabolic vs. Linear Case
 
-Because the parabolic model includes the intercept column $$\mathbf{1}$$, the OLS residual vector $$\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}_{\text{quad}}$$ is orthogonal to $$\text{col}(\mathbf{X}) = \text{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^2\}$$. In particular, $$\sum_{i=1}^n e_i = 0 \implies \bar{\hat{y}} = \bar{y}$$, so the ANOVA variance decomposition holds identically:
+Because the parabolic model includes the intercept column $$\mathbf{1}$$, the OLS residual vector $$\mathbf{e} = \mathbf{y} - \hat{\mathbf{y}}_{\text{quad}}$$ is orthogonal to $$\text{col}(\mathbf{X}) = \text{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^2\}$$. In particular, $$\sum_{i=1}^n e_i = 0$$, so the mean of the fitted values equals $$\bar{y}$$ and the ANOVA variance decomposition holds identically:
 
 $$
 \underbrace{\sum_{i=1}^n (y_i - \bar{y})^2}_{TSS} = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{ESS_{\text{quad}}} + \underbrace{\sum_{i=1}^n (y_i - \hat{y}_i)^2}_{RSS_{\text{quad}}}, \qquad R^2_{\text{quad}} = \frac{ESS_{\text{quad}}}{TSS} = 1 - \frac{RSS_{\text{quad}}}{TSS} \in [0, 1]
@@ -269,38 +282,38 @@ $$
 | Property | Linear OLS Regression ($$\hat{y} = a + b x$$) | Parabolic OLS Regression ($$\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2$$) |
 | :--- | :--- | :--- |
 | **Projection Subspace** | $$\mathcal{V}_1 = \text{span}\{\mathbf{1}, \mathbf{x}\}$$ (dimension 2) | $$\mathcal{V}_2 = \text{span}\{\mathbf{1}, \mathbf{x}, \mathbf{x}^2\}$$ (dimension 3, $$\mathcal{V}_1 \subset \mathcal{V}_2$$) |
-| **Relation to Pearson $$r_{XY}$$** | Always satisfies $$R^2_{\text{lin}} = r_{XY}^2$$ | In general, $$R^2_{\text{quad}} \ge r_{XY}^2$$; equality holds **only** when $$\hat{\beta}_2 = 0$$ or $$\text{rank}(\mathbf{X}) \le 2$$ |
+| **Relation to Pearson $$r_{XY}$$** | Always satisfies $$R^2_{\text{lin}} = r_{XY}^2$$ | In general, $$R^2_{\text{quad}} \ge r_{XY}^2$$; equality holds **if and only if** $$\hat{\beta}_2 = 0$$ or $$\text{rank}(\mathbf{X}) \le 2$$ |
 | **Relation to Fitted Correlation** | $$R^2_{\text{lin}} = r_{Y, \hat{Y}_{\text{lin}}}^2$$ | Always satisfies $$R^2_{\text{quad}} = r_{Y, \hat{Y}_{\text{quad}}}^2$$ (squared multiple correlation) |
-| **Behavior on Symmetric Curvature** | Fails on U-shaped trends (e.g., $$y = x^2$$ on $$[-3,3]$$ gives $$r_{XY} = 0 \implies R^2_{\text{lin}} = 0$$) | Captures symmetric and asymmetric curvature ($$y = x^2$$ gives $$R^2_{\text{quad}} = 1$$) |
-| **Model Complexity Penalty** | Uses $$p = 2$$ parameters ($$n - 2$$ residual d.f.) | Uses $$p = 3$$ parameters ($$n - 3$$ residual d.f.); requires **Adjusted $$R^2_{\text{adj}}$$** to prevent overfitting |
-| **Invertibility & Dual Slopes** | Invertible (for $$b \neq 0$$); $$r_{XY}^2 = b_{Y|X} \cdot b_{X|Y}$$ | Non-invertible (two-to-one around vertex $$x^* = -\frac{\beta_1}{2\beta_2}$$); no slope geometric-mean identity |
+| **Behavior on Symmetric Curvature** | Fails on U-shaped trends (e.g., $$y = x^2$$ with $$x$$ symmetric about $$0$$, such as on $$[-3,3]$$, gives $$r_{XY} = 0 \implies R^2_{\text{lin}} = 0$$) | Captures symmetric and asymmetric curvature ($$y = x^2$$ gives $$R^2_{\text{quad}} = 1$$) |
+| **Model Complexity Penalty** | Uses $$p = 2$$ parameters ($$n - 2$$ residual d.f.) | Uses $$p = 3$$ parameters ($$n - 3$$ residual d.f.); the **Adjusted $$R^2_{\text{adj}}$$** penalizes the extra parameter to discourage overfitting |
+| **Invertibility & Dual Slopes** | Invertible (for $$b \neq 0$$); $$r_{XY}^2 = b_{Y\mid X} \cdot b_{X\mid Y}$$ | Non-invertible when $$\beta_2 \neq 0$$ (two-to-one around vertex $$x^* = -\frac{\beta_1}{2\beta_2}$$); no slope geometric-mean identity |
 
 #### When Does $$R^2_{\text{quad}}$$ Coincide with the Square of Pearson's Correlation $$r_{XY}^2$$?
 
-Decomposing the explained sum of squares orthogonally along $$\mathcal{V}_2 = \mathcal{V}_1 \oplus \mathcal{V}_1^{\perp}$$ gives:
+Let $$\tilde{\mathbf{x}}^{(2)}$$ be the residual vector obtained by regressing $$\mathbf{x}^2$$ onto $$\{\mathbf{1}, \mathbf{x}\}$$ (the component of $$\mathbf{x}^2$$ orthogonal to $$\mathcal{V}_1$$). Then $$\mathcal{V}_2 = \mathcal{V}_1 \oplus \text{span}\{\tilde{\mathbf{x}}^{(2)}\}$$ is an orthogonal decomposition, and the extra explained sum of squares gained by the quadratic term is the squared projection of $$\mathbf{y}$$ on $$\tilde{\mathbf{x}}^{(2)}$$, with $$\hat{\beta}_2 = \frac{\langle \tilde{\mathbf{x}}^{(2)}, \mathbf{y} \rangle}{\lVert\tilde{\mathbf{x}}^{(2)}\rVert_2^2}$$:
 
 $$
-R^2_{\text{quad}} = R^2_{\text{lin}} + \frac{RSS_{\text{lin}} - RSS_{\text{quad}}}{TSS} = r_{XY}^2 + \frac{\hat{\beta}_2^2 \, \|\tilde{\mathbf{x}}^{(2)}\|_2^2}{TSS}
+R^2_{\text{quad}} = R^2_{\text{lin}} + \frac{RSS_{\text{lin}} - RSS_{\text{quad}}}{TSS} = r_{XY}^2 + \frac{\hat{\beta}_2^2 \, \lVert\tilde{\mathbf{x}}^{(2)}\rVert_2^2}{TSS}
 $$
 
-where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing $$\mathbf{x}^2$$ onto $$\{\mathbf{1}, \mathbf{x}\}$$. Therefore:
+Therefore:
 
-1. **General Inequality:** Because $$\hat{\beta}_2^2 \|\tilde{\mathbf{x}}^{(2)}\|_2^2 \ge 0$$, we always have $$R^2_{\text{quad}} \ge r_{XY}^2$$. Adding a quadratic term can never decrease $$R^2$$.
-2. **Exact Coincidence Conditions ($$R^2_{\text{quad}} = r_{XY}^2$$):** Equality holds **if and only if** $$\hat{\beta}_2^2 \|\tilde{\mathbf{x}}^{(2)}\|_2^2 = 0$$, which happens in exactly two scenarios:
-   * **Condition 1 (Zero Estimated Quadratic Curvature, $$\hat{\beta}_2 = 0$$):** The pure quadratic component $$\tilde{\mathbf{x}}^{(2)}$$ is orthogonal to $$\mathbf{y}$$ (i.e., $$\langle \tilde{\mathbf{x}}^{(2)}, \mathbf{y} \rangle = 0$$). In particular, this occurs when all observations lie on an exact straight line $$y_i = a + b x_i$$, or whenever the linear residuals $$e_{i,\text{lin}} = y_i - a - b x_i$$ have zero sample covariance with $$x_i^2$$.
-   * **Condition 2 (Collinear Design, $$\|\tilde{\mathbf{x}}^{(2)}\|_2 = 0$$):** The vector $$\mathbf{x}^2$$ lies inside $$\text{span}\{\mathbf{1}, \mathbf{x}\}$$, which holds if and only if $$X$$ takes at most **two distinct values** (in which case a straight line already passes through both conditional sample means).
+1. **General Inequality:** Because $$\hat{\beta}_2^2 \lVert\tilde{\mathbf{x}}^{(2)}\rVert_2^2 \ge 0$$, we always have $$R^2_{\text{quad}} \ge r_{XY}^2$$. Adding a quadratic term can never decrease $$R^2$$.
+2. **Exact Coincidence Conditions ($$R^2_{\text{quad}} = r_{XY}^2$$):** Equality holds **if and only if** $$\hat{\beta}_2^2 \lVert\tilde{\mathbf{x}}^{(2)}\rVert_2^2 = 0$$, which happens in exactly two scenarios:
+   * **Condition 1 (Zero Estimated Quadratic Curvature, $$\hat{\beta}_2 = 0$$):** The pure quadratic component $$\tilde{\mathbf{x}}^{(2)}$$ is orthogonal to $$\mathbf{y}$$ (i.e., $$\langle \tilde{\mathbf{x}}^{(2)}, \mathbf{y} \rangle = 0$$). Since $$\langle \tilde{\mathbf{x}}^{(2)}, \mathbf{y} \rangle = \langle \mathbf{x}^2, \mathbf{e}_{\text{lin}} \rangle$$, this occurs in particular when all observations lie on an exact straight line (then $$\mathbf{e}_{\text{lin}} = \mathbf{0}$$), or whenever the linear residuals $$e_{i,\text{lin}} = y_i - a - b x_i$$ are orthogonal to $$x_i^2$$.
+   * **Condition 2 (Rank-Deficient Design, $$\lVert\tilde{\mathbf{x}}^{(2)}\rVert_2 = 0$$):** The vector $$\mathbf{x}^2$$ lies inside $$\text{span}\{\mathbf{1}, \mathbf{x}\}$$, which holds if and only if $$X$$ takes at most **two distinct values** (in which case a straight line already passes through both conditional sample means).
 3. **Distinction Between $$r_{XY}^2$$ and $$r_{Y, \hat{Y}_{\text{quad}}}^2$$:** While $$R^2_{\text{quad}}$$ generally differs from $$r_{XY}^2$$ (the squared Pearson correlation between $$Y$$ and raw $$X$$), $$R^2_{\text{quad}}$$ **always coincides** with $$r_{Y, \hat{Y}_{\text{quad}}}^2$$, the squared Pearson correlation between observed responses $$Y$$ and the parabolic predictions $$\hat{Y}_{\text{quad}} = \hat{\beta}_0 + \hat{\beta}_1 X + \hat{\beta}_2 X^2$$.
 
 ---
 
-### 3. Interactive Poisson Process & Parabolic Regression Lab
+### 4. Interactive Poisson Process & Parabolic Regression Lab
 
 <div class="card py-4 my-4 z-depth-1" style="background-color: transparent; border: 1px solid rgba(150,150,150,0.3);" markdown="0">
     <h5 class="text-center mb-4 font-weight-bold">Interactive Stochastic Process & Quadratic OLS Suite</h5>
 
     <!-- PART A: POISSON PROCESS SIMULATOR -->
     <div class="px-4 mb-5">
-        <h5 class="font-weight-bold text-center mb-3" style="color: #3498db;">1. Homogeneous Poisson Process Simulator (Arrival & Interarrival Distributions)</h5>
+        <h5 class="font-weight-bold text-center mb-3" style="color: #3498db;">A. Homogeneous Poisson Process Simulator (Arrival & Interarrival Distributions)</h5>
 
         <!-- Controls Row 1 -->
         <div class="row justify-content-center mb-3">
@@ -342,7 +355,7 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="font-weight-bold text-center" style="color: #2ecc71;">Interarrival Time Tᵢ</td>
+                        <td class="font-weight-bold text-center" style="color: #2ecc71;">Interarrival Time Tᵢ (first n per path)</td>
                         <td id="poisTheoLawT" class="text-center">Exponential(λ)</td>
                         <td id="poisEmpMeanT" class="font-weight-bold text-center">-</td>
                         <td id="poisTheoMeanT" class="text-center">-</td>
@@ -400,7 +413,7 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
 
     <!-- PART B: PARABOLIC VS LINEAR REGRESSION & R^2 -->
     <div class="px-4 mb-2">
-        <h5 class="font-weight-bold text-center mb-3" style="color: #9b59b6;">2. Parabolic OLS Regression vs. Linear OLS & R² Analysis</h5>
+        <h5 class="font-weight-bold text-center mb-3" style="color: #9b59b6;">B. Parabolic OLS Regression vs. Linear OLS & R² Analysis</h5>
 
         <!-- Dataset Selector Row -->
         <div class="d-flex flex-column flex-md-row align-items-center justify-content-center mb-3">
@@ -422,8 +435,8 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
                 <label class="font-weight-bold d-block text-center">Sample Size (n): <span id="quadNVal" style="color: #3498db;">45</span></label>
                 <input type="range" id="quadNRange" class="custom-range" min="10" max="150" step="5" value="45" oninput="document.getElementById('quadNVal').innerText = this.value; runQuadraticLab();">
             </div>
-            <div class="col-md-5 text-center">
-                <label class="font-weight-bold d-block text-center">Noise Dispersion (σₑ): <span id="quadNoiseVal" style="color: #9b59b6;">1.20</span></label>
+            <div class="col-md-5 text-center" id="quadNoiseCol">
+                <label class="font-weight-bold d-block text-center">Noise Dispersion (σ<sub>e</sub>): <span id="quadNoiseVal" style="color: #9b59b6;">1.20</span></label>
                 <input type="range" id="quadNoiseRange" class="custom-range" min="0.00" max="4.00" step="0.10" value="1.20" oninput="document.getElementById('quadNoiseVal').innerText = parseFloat(this.value).toFixed(2); runQuadraticLab();">
             </div>
         </div>
@@ -431,14 +444,14 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
         <!-- Custom Dataset Textarea -->
         <div id="quadCustomBox" class="mb-3 mx-auto text-center" style="display: none; max-width: 650px;">
             <label class="font-weight-bold d-block text-center">Enter Bivariate Pairs <code>x, y</code> (one observation per line):</label>
-            <textarea id="quadCustomInput" rows="5" class="form-control font-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runQuadraticLab()">-3.0, 9.2
+            <textarea id="quadCustomInput" rows="5" class="form-control text-monospace text-center" style="background-color: rgba(128,128,128,0.05); color: inherit; font-size: 0.85rem;" oninput="runQuadraticLab()">-3.0, 9.2
 -2.0, 4.1
 -1.0, 0.9
 0.0, 0.2
 1.0, 1.1
 2.0, 3.8
 3.0, 9.1</textarea>
-            <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (minimum 3 distinct x-values).</small>
+            <small class="text-muted d-block mt-1">Accepts comma, semicolon, or tab-separated numeric pairs (decimal point; at least 3 distinct x-values required).</small>
         </div>
 
         <!-- Resample Button Row -->
@@ -453,7 +466,7 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
                     <tr>
                         <th class="text-center">OLS Model</th>
                         <th class="text-center">Fitted Equation</th>
-                        <th class="text-center">Residual Sum (RSS)</th>
+                        <th class="text-center">Residual Sum of Squares (RSS)</th>
                         <th class="text-center">Coefficient of Det. (R²)</th>
                         <th class="text-center">Adjusted R²</th>
                     </tr>
@@ -461,14 +474,14 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
                 <tbody>
                     <tr>
                         <td class="font-weight-bold text-center" style="color: #3498db;">Linear OLS (d = 1)</td>
-                        <td id="quadLinEq" class="font-monospace text-center">-</td>
+                        <td id="quadLinEq" class="text-monospace text-center">-</td>
                         <td id="quadLinRss" class="text-center">-</td>
                         <td id="quadLinR2" class="font-weight-bold text-center" style="color: #3498db;">-</td>
                         <td id="quadLinAdjR2" class="text-center">-</td>
                     </tr>
                     <tr>
                         <td class="font-weight-bold text-center" style="color: #9b59b6;">Parabolic OLS (d = 2)</td>
-                        <td id="quadPolyEq" class="font-monospace text-center">-</td>
+                        <td id="quadPolyEq" class="text-monospace text-center">-</td>
                         <td id="quadPolyRss" class="text-center">-</td>
                         <td id="quadPolyR2" class="font-weight-bold text-center" style="color: #9b59b6;">-</td>
                         <td id="quadPolyAdjR2" class="text-center">-</td>
@@ -484,9 +497,9 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
                     <tr>
                         <th class="text-center">Pearson r(X, Y)</th>
                         <th class="text-center">Squared Pearson r²(X, Y)</th>
-                        <th class="text-center">Parabolic R²_quad</th>
-                        <th class="text-center">Fitted Corr. r²(Y, Ŷ_quad)</th>
-                        <th class="text-center">Quadratic Gain (R²_quad − r²_XY)</th>
+                        <th class="text-center">Parabolic R²<sub>quad</sub></th>
+                        <th class="text-center">Fitted Corr. r²(Y, Ŷ<sub>quad</sub>)</th>
+                        <th class="text-center">Quadratic Gain (R²<sub>quad</sub> − r²<sub>XY</sub>)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -522,12 +535,18 @@ where $$\tilde{\mathbf{x}}^{(2)}$$ is the residual vector obtained by regressing
 
 <!-- Interactive Scripts -->
 {% raw %}
-<script src="[https://cdn.jsdelivr.net/npm/chart.js](https://cdn.jsdelivr.net/npm/chart.js)"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 let poisPathsChartInstance = null;
 let poisInterChartInstance = null;
 let poisArrivalChartInstance = null;
 let quadRegChartInstance = null;
+
+function applyChartTheme() {
+    // Follow the site's current theme (light/dark) for text and grid colors
+    Chart.defaults.color = getComputedStyle(document.body).color || "#666";
+    Chart.defaults.borderColor = "rgba(150,150,150,0.25)";
+}
 
 // --- PART 1: HOMOGENEOUS POISSON PROCESS SIMULATOR ---
 
@@ -560,31 +579,32 @@ function runPoissonLab() {
     for (let m = 0; m < M; m++) {
         let tCurr = 0.0;
         let countT = 0;
-        let arrivalCount = 0;
+        let k = 0;
         const pathEvents = [0.0];
 
-        // Generate until both tCurr > T and arrivalCount >= nIdx
-        while (tCurr <= T || arrivalCount < nIdx) {
+        // Generate until both tCurr > T (so N(T) is known) and at least nIdx arrivals exist
+        while (tCurr <= T || k < nIdx) {
             let u = Math.random();
             while (u === 0 || u === 1) u = Math.random();
-            let dt = -Math.log(1.0 - u) / lambda;
+            const dt = -Math.log(1.0 - u) / lambda;
             tCurr += dt;
-            arrivalCount++;
+            k++;
+
+            // Pool exactly the first nIdx interarrivals of every path: a number of draws that does
+            // not depend on their values, hence an unbiased i.i.d. Exponential(lambda) sample.
+            // (Keeping only the intervals ending before T would bias the mean downward.)
+            if (k <= nIdx) allInterarrivals.push(dt);
 
             if (tCurr <= T) {
                 countT++;
-                allInterarrivals.push(dt);
                 if (m < numPathsToPlot) pathEvents.push(tCurr);
             }
-            if (arrivalCount === nIdx) {
-                nthArrivals[m] = tCurr;
-            }
+            if (k === nIdx) nthArrivals[m] = tCurr;
         }
         terminalCounts[m] = countT;
         if (m < numPathsToPlot) samplePaths.push(pathEvents);
     }
 
-    // Compute empirical means & variances
     function meanAndVar(arr) {
         if (arr.length === 0) return { mean: 0, variance: 0 };
         const mu = arr.reduce((a, b) => a + b, 0) / arr.length;
@@ -619,19 +639,18 @@ function runPoissonLab() {
 
 function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArrivals) {
     if (typeof Chart === "undefined") return;
+    applyChartTheme();
 
     // 1. Sample Step Paths N(t)
     const gridSteps = 80;
-    const tGrid = [];
     const meanLine = [];
     const upperBand = [];
     const lowerBand = [];
 
     for (let g = 0; g <= gridSteps; g++) {
-        let t = (T * g) / gridSteps;
-        tGrid.push(t);
-        let mu = lambda * t;
-        let sd = Math.sqrt(mu);
+        const t = (T * g) / gridSteps;
+        const mu = lambda * t;
+        const sd = Math.sqrt(mu);
         meanLine.push({ x: t, y: mu });
         upperBand.push({ x: t, y: mu + 1.96 * sd });
         lowerBand.push({ x: t, y: Math.max(0, mu - 1.96 * sd) });
@@ -683,7 +702,7 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
             showLine: true
         },
         {
-            label: "-1.96√(λt)",
+            label: "−1.96√(λt)",
             data: lowerBand,
             borderColor: "rgba(150,150,150,0.55)",
             borderWidth: 1.2,
@@ -702,10 +721,11 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             plugins: { legend: { display: false } },
             scales: {
                 x: { type: "linear", title: { display: true, text: "Time (t)" }, min: 0, max: T },
-                y: { title: { display: true, text: "Cumulative Events N(t)" }, beginAtZero: true }
+                y: { type: "linear", title: { display: true, text: "Cumulative Events N(t)" }, beginAtZero: true }
             }
         }
     });
@@ -715,10 +735,8 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
     const binsT = 24;
     const wT = maxT / binsT;
     const histT = new Array(binsT).fill(0);
-    let validT = 0;
-    for (let dt of interarrivals) {
-        validT++;
-        let b = Math.floor(dt / wT);
+    for (const dt of interarrivals) {
+        const b = Math.floor(dt / wT);
         if (b >= 0 && b < binsT) histT[b]++;
     }
 
@@ -726,15 +744,16 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
     const empDensT = [];
     const theoDensT = [];
     for (let b = 0; b < binsT; b++) {
-        let mid = (b + 0.5) * wT;
+        const mid = (b + 0.5) * wT;
         labelsT.push(mid.toFixed(2));
-        empDensT.push(validT > 0 ? histT[b] / (validT * wT) : 0);
+        empDensT.push(interarrivals.length > 0 ? histT[b] / (interarrivals.length * wT) : 0);
         theoDensT.push(lambda * Math.exp(-lambda * mid));
     }
 
     const ctxInter = document.getElementById("poisInterChart").getContext("2d");
     if (poisInterChartInstance) poisInterChartInstance.destroy();
     poisInterChartInstance = new Chart(ctxInter, {
+        type: "bar",
         data: {
             labels: labelsT,
             datasets: [
@@ -746,7 +765,8 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
                     borderWidth: 2.3,
                     pointRadius: 0,
                     fill: false,
-                    tension: 0.25
+                    tension: 0.25,
+                    order: 0
                 },
                 {
                     type: "bar",
@@ -754,13 +774,15 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
                     data: empDensT,
                     backgroundColor: "rgba(46, 204, 113, 0.45)",
                     borderColor: "#2ecc71",
-                    borderWidth: 1
+                    borderWidth: 1,
+                    order: 1
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             scales: {
                 x: { title: { display: true, text: "Interarrival Duration (t)" } },
                 y: { title: { display: true, text: "Probability Density f_T(t)" }, beginAtZero: true }
@@ -775,8 +797,8 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
     const binsS = 26;
     const wS = maxS / binsS;
     const histS = new Array(binsS).fill(0);
-    for (let sVal of nthArrivals) {
-        let b = Math.floor(sVal / wS);
+    for (const sVal of nthArrivals) {
+        const b = Math.floor(sVal / wS);
         if (b >= 0 && b < binsS) histS[b]++;
     }
 
@@ -784,7 +806,7 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
     const empDensS = [];
     const theoDensS = [];
     for (let b = 0; b < binsS; b++) {
-        let mid = (b + 0.5) * wS;
+        const mid = (b + 0.5) * wS;
         labelsS.push(mid.toFixed(2));
         empDensS.push(nthArrivals.length > 0 ? histS[b] / (nthArrivals.length * wS) : 0);
         theoDensS.push(erlangPdf(mid, nIdx, lambda));
@@ -793,6 +815,7 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
     const ctxArr = document.getElementById("poisArrivalChart").getContext("2d");
     if (poisArrivalChartInstance) poisArrivalChartInstance.destroy();
     poisArrivalChartInstance = new Chart(ctxArr, {
+        type: "bar",
         data: {
             labels: labelsS,
             datasets: [
@@ -804,7 +827,8 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
                     borderWidth: 2.3,
                     pointRadius: 0,
                     fill: false,
-                    tension: 0.25
+                    tension: 0.25,
+                    order: 0
                 },
                 {
                     type: "bar",
@@ -812,16 +836,18 @@ function renderPoissonCharts(lambda, T, nIdx, samplePaths, interarrivals, nthArr
                     data: empDensS,
                     backgroundColor: "rgba(155, 89, 182, 0.45)",
                     borderColor: "#9b59b6",
-                    borderWidth: 1
+                    borderWidth: 1,
+                    order: 1
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             scales: {
                 x: { title: { display: true, text: `Arrival Time S_${nIdx} (t)` } },
-                y: { title: { display: true, text: "Probability Density f_{S_n}(t)" }, beginAtZero: true }
+                y: { title: { display: true, text: "Probability Density f_Sn(t)" }, beginAtZero: true }
             }
         }
     });
@@ -872,7 +898,7 @@ function parseCustomQuadPoints(rawText) {
     for (let line of lines) {
         let trimmed = line.trim();
         if (!trimmed) continue;
-        let parts = trimmed.split(/[,;\t\s]+/);
+        let parts = trimmed.split(/[,;\s]+/);
         if (parts.length >= 2) {
             let xv = parseFloat(parts[0]);
             let yv = parseFloat(parts[1]);
@@ -885,12 +911,16 @@ function parseCustomQuadPoints(rawText) {
 }
 
 function solveLinear3x3(A, b) {
-    // Gaussian elimination with partial pivoting for 3x3 system A * beta = b
+    // Gaussian elimination with partial pivoting for the 3x3 system A * beta = b
     const M = [
         [A[0][0], A[0][1], A[0][2], b[0]],
         [A[1][0], A[1][1], A[1][2], b[1]],
         [A[2][0], A[2][1], A[2][2], b[2]]
     ];
+    let maxAbs = 0;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) maxAbs = Math.max(maxAbs, Math.abs(A[i][j]));
+    const tol = 1e-12 * Math.max(1, maxAbs);
+
     for (let col = 0; col < 3; col++) {
         let pivotRow = col;
         for (let row = col + 1; row < 3; row++) {
@@ -899,10 +929,10 @@ function solveLinear3x3(A, b) {
             }
         }
         [M[col], M[pivotRow]] = [M[pivotRow], M[col]];
-        if (Math.abs(M[col][col]) < 1e-14) return null;
+        if (Math.abs(M[col][col]) < tol) return null;
 
         for (let row = col + 1; row < 3; row++) {
-            let factor = M[row][col] / M[col][col];
+            const factor = M[row][col] / M[col][col];
             for (let k = col; k <= 3; k++) {
                 M[row][k] -= factor * M[col][k];
             }
@@ -919,6 +949,14 @@ function solveLinear3x3(A, b) {
     return beta;
 }
 
+function showQuadError(message) {
+    const box = document.getElementById("quadInsightBox");
+    if (box) {
+        box.style.borderTopColor = "#e74c3c";
+        box.innerHTML = `<strong>Invalid input:</strong> ${message}`;
+    }
+}
+
 function onQuadModeChange() {
     const modeEl = document.getElementById("quadDatasetMode");
     if (!modeEl) return;
@@ -928,6 +966,8 @@ function onQuadModeChange() {
 
     document.getElementById("quadCustomBox").style.display = isCustom ? "block" : "none";
     document.getElementById("quadSlidersRow").style.display = isCustom ? "none" : "flex";
+    // The symmetric parabola is deterministic: the noise slider has no effect there
+    document.getElementById("quadNoiseCol").style.display = isSym ? "none" : "block";
     document.getElementById("quadResampleBtnRow").style.display = (isCustom || isSym) ? "none" : "flex";
 
     runQuadraticLab();
@@ -942,20 +982,24 @@ function runQuadraticLab() {
     if (mode === "custom") {
         points = parseCustomQuadPoints(document.getElementById("quadCustomInput").value);
     } else {
-        const n = parseInt(document.getElementById("quadNRange").value, 10);
+        const nSamples = parseInt(document.getElementById("quadNRange").value, 10);
         const noiseSd = parseFloat(document.getElementById("quadNoiseRange").value);
-        points = generateQuadraticDataset(mode, n, noiseSd);
+        points = generateQuadraticDataset(mode, nSamples, noiseSd);
     }
 
     const n = points.length;
-    if (n < 3) return;
+    const distinctX = new Set(points.map(p => p.x)).size;
+    if (n < 3 || distinctX < 3) {
+        showQuadError("at least 3 observations with 3 distinct x-values are required to fit a parabola.");
+        return;
+    }
 
-    // Power sums for normal equations
-    let s1 = n, sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
+    // Power sums for the normal equations
+    let sx = 0, sx2 = 0, sx3 = 0, sx4 = 0;
     let sy = 0, sxy = 0, sx2y = 0;
-    for (let p of points) {
-        let x = p.x, y = p.y;
-        let x2 = x * x;
+    for (const p of points) {
+        const x = p.x, y = p.y;
+        const x2 = x * x;
         sx += x;
         sx2 += x2;
         sx3 += x2 * x;
@@ -969,14 +1013,17 @@ function runQuadraticLab() {
     const yBar = sy / n;
 
     let Sxx = 0, Syy = 0, Sxy = 0;
-    for (let p of points) {
-        let dx = p.x - xBar;
-        let dy = p.y - yBar;
+    for (const p of points) {
+        const dx = p.x - xBar;
+        const dy = p.y - yBar;
         Sxx += dx * dx;
         Syy += dy * dy;
         Sxy += dx * dy;
     }
-    if (Sxx === 0 || Syy === 0) return;
+    if (Sxx === 0 || Syy === 0) {
+        showQuadError("x or y is constant, so the correlation and R² are undefined.");
+        return;
+    }
 
     // 1. Linear OLS Fit: y_hat = a + b * x
     const bLin = Sxy / Sxx;
@@ -985,8 +1032,8 @@ function runQuadraticLab() {
     const r2Lin = rXY * rXY;
 
     let rssLin = 0;
-    for (let p of points) {
-        let e = p.y - (aLin + bLin * p.x);
+    for (const p of points) {
+        const e = p.y - (aLin + bLin * p.x);
         rssLin += e * e;
     }
     const adjR2Lin = n > 2 ? 1.0 - ((1.0 - r2Lin) * (n - 1)) / (n - 2) : r2Lin;
@@ -994,22 +1041,25 @@ function runQuadraticLab() {
     // 2. Parabolic OLS Fit: y_hat = beta0 + beta1 * x + beta2 * x^2
     const beta = solveLinear3x3(
         [
-            [s1, sx, sx2],
+            [n, sx, sx2],
             [sx, sx2, sx3],
             [sx2, sx3, sx4]
         ],
         [sy, sxy, sx2y]
     );
-    if (!beta) return;
+    if (!beta) {
+        showQuadError("the normal equations are numerically singular for this dataset.");
+        return;
+    }
     const [b0, b1, b2] = beta;
 
     let rssQuad = 0;
     const yHatQuad = new Array(n);
     for (let i = 0; i < n; i++) {
-        let x = points[i].x;
-        let yh = b0 + b1 * x + b2 * x * x;
+        const x = points[i].x;
+        const yh = b0 + b1 * x + b2 * x * x;
         yHatQuad[i] = yh;
-        let e = points[i].y - yh;
+        const e = points[i].y - yh;
         rssQuad += e * e;
     }
 
@@ -1020,8 +1070,8 @@ function runQuadraticLab() {
     const yhBar = yHatQuad.reduce((a, b) => a + b, 0) / n;
     let numCorr = 0, denYh = 0;
     for (let i = 0; i < n; i++) {
-        let dy = points[i].y - yBar;
-        let dyh = yHatQuad[i] - yhBar;
+        const dy = points[i].y - yBar;
+        const dyh = yHatQuad[i] - yhBar;
         numCorr += dy * dyh;
         denYh += dyh * dyh;
     }
@@ -1057,10 +1107,10 @@ function runQuadraticLab() {
     if (box) {
         if (Math.abs(gainR2) < 0.015) {
             box.style.borderTopColor = "#2ecc71";
-            box.innerHTML = `<strong>Near-Coincidence (R²_quad ≈ r²_XY):</strong> The estimated quadratic coefficient is negligible (<em>β̂₂</em> = ${b2.toFixed(4)}), so adding the <em>x²</em> term increases explained variance by only <strong>+${Math.max(0, gainR2).toFixed(4)}</strong>. Consequently, <em>R²_quad</em> (${r2Quad.toFixed(4)}) closely coincides with the squared Pearson correlation <em>r²(X, Y)</em> (${r2Lin.toFixed(4)}).`;
+            box.innerHTML = `<strong>Near-Coincidence (R²<sub>quad</sub> ≈ r²<sub>XY</sub>):</strong> Adding the <em>x²</em> term increases explained variance by only <strong>+${Math.max(0, gainR2).toFixed(4)}</strong> (estimated <em>β̂₂</em> = ${b2.toFixed(4)}). Consequently, <em>R²<sub>quad</sub></em> (${r2Quad.toFixed(4)}) closely coincides with the squared Pearson correlation <em>r²(X, Y)</em> (${r2Lin.toFixed(4)}). Exact equality requires <em>β̂₂ = 0</em> or fewer than three distinct x-values.`;
         } else {
             box.style.borderTopColor = "#9b59b6";
-            box.innerHTML = `<strong>Divergence Between R²_quad and r²_XY:</strong> Because of substantial quadratic curvature (<em>β̂₂</em> = ${b2.toFixed(4)}), Pearson's linear correlation captures only <em>r²(X, Y) = ${(r2Lin * 100).toFixed(1)}%</em> of variance, whereas parabolic regression explains <strong>R²_quad = ${(r2Quad * 100).toFixed(1)}%</strong> (+${(gainR2 * 100).toFixed(1)}% gain). Note that <em>R²_quad</em> still equals <em>r²(Y, Ŷ_quad) = ${rFitted2.toFixed(4)}</em>, the squared correlation between observed and fitted values.`;
+            box.innerHTML = `<strong>Divergence Between R²<sub>quad</sub> and r²<sub>XY</sub>:</strong> Because of substantial quadratic curvature (<em>β̂₂</em> = ${b2.toFixed(4)}), Pearson's linear correlation captures only <em>r²(X, Y) = ${(r2Lin * 100).toFixed(1)}%</em> of variance, whereas parabolic regression explains <strong>R²<sub>quad</sub> = ${(r2Quad * 100).toFixed(1)}%</strong> (+${(gainR2 * 100).toFixed(1)}% gain). Note that <em>R²<sub>quad</sub></em> still equals <em>r²(Y, Ŷ<sub>quad</sub>) = ${rFitted2.toFixed(4)}</em>, the squared correlation between observed and fitted values.`;
         }
     }
 
@@ -1069,9 +1119,10 @@ function runQuadraticLab() {
 
 function renderQuadraticChart(points, aLin, bLin, b0, b1, b2) {
     if (typeof Chart === "undefined") return;
+    applyChartTheme();
 
     let xMin = Infinity, xMax = -Infinity;
-    for (let p of points) {
+    for (const p of points) {
         if (p.x < xMin) xMin = p.x;
         if (p.x > xMax) xMax = p.x;
     }
@@ -1087,7 +1138,7 @@ function renderQuadraticChart(points, aLin, bLin, b0, b1, b2) {
     const polyPts = [];
     const steps = 80;
     for (let s = 0; s <= steps; s++) {
-        let x = xStart + ((xEnd - xStart) * s) / steps;
+        const x = xStart + ((xEnd - xStart) * s) / steps;
         polyPts.push({ x: x, y: b0 + b1 * x + b2 * x * x });
     }
 
@@ -1130,6 +1181,7 @@ function renderQuadraticChart(points, aLin, bLin, b0, b1, b2) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: false,
             scales: {
                 x: { type: "linear", title: { display: true, text: "Predictor Variable (X)" }, min: xStart, max: xEnd },
                 y: { type: "linear", title: { display: true, text: "Response Variable (Y)" } }
@@ -1144,7 +1196,7 @@ function tryInitHomework9() {
         return;
     }
     runPoissonLab();
-    runQuadraticLab();
+    onQuadModeChange();
 }
 
 if (document.readyState === "loading") {
@@ -1154,4 +1206,3 @@ if (document.readyState === "loading") {
 }
 </script>
 {% endraw %}
-
